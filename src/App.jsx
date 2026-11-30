@@ -9,15 +9,27 @@ import AboutPage from './pages/AboutPage';
 import OffersPage from './pages/OffersPage';
 import LoginPage from './pages/LoginPage';
 import ComponentsShowcase from './pages/ComponentsShowcase';
+import CartWidget from './components/CartWidget';
 import CheckoutModal from './components/CheckoutModal';
 
 function MainContent() {
-  const { activeTab, isCheckoutOpen, setIsCheckoutOpen } = useCart();
+  const { activeTab, isCartOpen, isCheckoutOpen, setIsCheckoutOpen } = useCart();
 
   // Always reset scroll position to top when switching pages
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [activeTab]);
+
+  // Prevent double scrollbars when full-screen Cart or Checkout is open
+  useEffect(() => {
+    if (isCartOpen || isCheckoutOpen) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+  }, [isCartOpen, isCheckoutOpen]);
 
   return (
     <div className="app-layout">
@@ -32,6 +44,7 @@ function MainContent() {
       </div>
       {activeTab !== 'login' && <Footer />}
       <Toast />
+      {isCartOpen && <CartWidget />}
       {isCheckoutOpen && <CheckoutModal onClose={() => setIsCheckoutOpen(false)} />}
     </div>
   );

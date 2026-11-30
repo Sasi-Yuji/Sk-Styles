@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useCart } from '../context/CartContext';
+import { LimelightNav } from '@/components/ui/limelight-nav';
 import { 
   ShoppingBag, 
   Heart, 
@@ -35,6 +36,20 @@ export default function Navbar() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const navItems = useMemo(
+    () => [
+      { id: 'home', icon: <Home />, label: 'Store' },
+      { id: 'products', icon: <ShoppingBag />, label: 'Product' },
+      { id: 'about', icon: <Info />, label: 'About Us' },
+      { id: 'offers', icon: <Tag />, label: 'Offers' },
+      { id: 'collections', icon: <Sparkles />, label: 'Collections' },
+    ],
+    []
+  );
+
+  const normalizedTab = activeTab === 'showcase' ? 'collections' : activeTab;
+  const activeNavIndex = navItems.findIndex((item) => item.id === normalizedTab);
+
   return (
     <>
       <header className="site-navbar">
@@ -50,48 +65,23 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Desktop Nav Pills */}
-          <nav className="navbar-links" aria-label="Main Navigation">
-            <button 
-              className={`nav-item-btn ${activeTab === 'home' ? 'active' : ''}`}
-              onClick={() => handleNavClick('home')}
-            >
-              <Home size={16} />
-              <span>Store</span>
-            </button>
-
-            <button 
-              className={`nav-item-btn ${activeTab === 'products' ? 'active' : ''}`}
-              onClick={() => handleNavClick('products')}
-            >
-              <ShoppingBag size={16} />
-              <span>Product</span>
-            </button>
-
-            <button 
-              className={`nav-item-btn ${activeTab === 'about' ? 'active' : ''}`}
-              onClick={() => handleNavClick('about')}
-            >
-              <Info size={16} />
-              <span>About Us</span>
-            </button>
-
-            <button 
-              className={`nav-item-btn ${activeTab === 'offers' ? 'active' : ''}`}
-              onClick={() => handleNavClick('offers')}
-            >
-              <Tag size={16} />
-              <span>Offers</span>
-            </button>
-
-            <button 
-              className={`nav-item-btn ${(activeTab === 'showcase' || activeTab === 'collections') ? 'active' : ''}`}
-              onClick={() => handleNavClick('collections')}
-            >
-              <Sparkles size={16} />
-              <span>Collections</span>
-            </button>
-          </nav>
+          {/* Desktop Limelight Navigation */}
+          <LimelightNav
+            items={navItems}
+            activeIndex={activeNavIndex}
+            onTabChange={(index) => {
+              const target = navItems[index];
+              if (target) handleNavClick(String(target.id));
+            }}
+            showLabels
+            aria-label="Main Navigation"
+            className="hidden min-[869px]:inline-flex h-12 rounded-full bg-white/[0.06] border border-white/10 text-slate-100 px-2 min-[1100px]:px-2.5 shrink-0"
+            iconContainerClassName="px-3 min-[1100px]:px-3.5 py-0 gap-2 text-slate-300 hover:text-white transition-colors"
+            iconClassName="w-4 h-4"
+            labelClassName="hidden min-[1100px]:inline text-[0.84rem] font-semibold tracking-tight"
+            limelightClassName="bg-[#e63946] shadow-[0_36px_14px_rgba(230,57,70,0.65)] w-11 h-[4px]"
+            beamClassName="from-[#e63946]/35 h-11 top-[4px]"
+          />
 
           {/* Search Bar */}
           <div className="nav-search-container">
@@ -148,8 +138,8 @@ export default function Navbar() {
             {/* User Chip */}
             {user ? (
               <div className="user-profile-chip" onClick={() => handleNavClick('login')}>
-                <User size={15} />
-                <span>{user.name}</span>
+                <User size={15} className="shrink-0" />
+                <span className="max-w-[76px] sm:max-w-[140px] truncate">{user.name}</span>
                 <button
                   type="button"
                   onClick={(e) => {

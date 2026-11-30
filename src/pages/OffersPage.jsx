@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { trendingOffers, faqs } from '../data/faqData';
+import { VaultMembershipCard } from '@/components/ui/vault-membership-card';
 import { 
   ChevronDown, 
   Sparkles, 
@@ -17,7 +18,7 @@ import {
 } from 'lucide-react';
 
 export default function OffersPage() {
-  const { addToCart, showToast } = useCart();
+  const { addToCart, showToast, user, setActiveTab } = useCart();
   const [expandedOffer, setExpandedOffer] = useState(null);
   const [activeFaq, setActiveFaq] = useState(1);
   const [selectedFaqCategory, setSelectedFaqCategory] = useState('All');
@@ -326,6 +327,66 @@ export default function OffersPage() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* =========================================================================
+         2.5 INTERACTIVE 3D VAULT MEMBERSHIP PASS
+         ========================================================================= */}
+      <section className="max-w-7xl mx-auto px-6 pb-16">
+        <div className="relative overflow-hidden rounded-3xl bg-slate-950 text-white border border-white/10 shadow-2xl p-6 sm:p-10 lg:p-12">
+          <div
+            className="absolute inset-0 pointer-events-none opacity-65"
+            style={{
+              background:
+                'radial-gradient(circle at 80% 25%, rgba(245, 158, 11, 0.16), transparent 45%), radial-gradient(circle at 18% 80%, rgba(230, 57, 70, 0.16), transparent 50%)'
+            }}
+          />
+
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-6 space-y-4">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-widest uppercase bg-white/10 border border-white/15 text-amber-300">
+                <Sparkles size={12} />
+                <span>INTERACTIVE VAULT PASS</span>
+              </span>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight">
+                Your Digital Member Pass — Tilt &amp; Flip to Reveal Code
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
+                Hover to catch the brushed metallic sheen and click your Vault Pass to flip it over for your extra 15% combo code and priority drop perks.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('login')}
+                  className="px-6 py-3 rounded-full bg-white hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors shadow-lg"
+                >
+                  {user ? `Signed In as ${user.name}` : 'Personalize Your Pass'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyVaultCode}
+                  className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2"
+                >
+                  {copiedCode ? <CheckCircle2 size={15} className="text-emerald-400" /> : <Copy size={15} />}
+                  <span>{copiedCode ? 'Copied SKVAULT15' : 'Copy SKVAULT15'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 flex justify-center">
+              <VaultMembershipCard
+                variant="obsidian"
+                memberName={user?.name || 'VIP GUEST'}
+                memberEmail={user?.email}
+                promoCode="SKVAULT15"
+                onCopyCode={(code) =>
+                  showToast(`Promo code ${code} copied for extra 15% off combos!`, 'success')
+                }
+              />
+            </div>
+          </div>
         </div>
       </section>
 

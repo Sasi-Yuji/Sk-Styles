@@ -1,19 +1,31 @@
 import React from 'react';
 import { useCart } from '../context/CartContext';
-import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck } from 'lucide-react';
+import {
+  ShoppingBag,
+  Trash2,
+  Plus,
+  Minus,
+  ArrowRight,
+  ArrowLeft,
+  ShieldCheck,
+  Truck,
+  Sparkles,
+  X,
+} from 'lucide-react';
 
 export default function CartWidget() {
-  const { 
-    cart, 
-    updateQty, 
-    removeFromCart, 
-    clearCart, 
-    subtotal, 
-    shipping, 
-    grandTotal, 
+  const {
+    cart,
+    updateQty,
+    removeFromCart,
+    clearCart,
+    subtotal,
+    shipping,
+    grandTotal,
     totalCount,
     setIsCartOpen,
-    setIsCheckoutOpen
+    setIsCheckoutOpen,
+    setActiveTab,
   } = useCart();
 
   const handleProceedToCheckout = () => {
@@ -21,139 +33,254 @@ export default function CartWidget() {
     setIsCheckoutOpen(true);
   };
 
+  const handleContinueShopping = () => {
+    setIsCartOpen(false);
+  };
+
   return (
-    <div className="cart-widget-container">
-      <div className="cart-widget-header">
-        <div className="cart-title-row">
-          <ShoppingBag size={20} />
-          <h2>Shopping Cart</h2>
-        </div>
-        {cart.length > 0 && (
-          <button className="clear-cart-link" onClick={clearCart} title="Clear all items">
-            Clear All
-          </button>
-        )}
-      </div>
-
-      <h4 className="order-summary-title">ORDER SUMMARY ({totalCount} {totalCount === 1 ? 'item' : 'items'})</h4>
-
-      {cart.length === 0 ? (
-        <div className="empty-cart-state">
-          <div className="empty-icon-circle">
-            <ShoppingBag size={38} className="empty-cart-icon" />
-          </div>
-          <p className="empty-title">Your Cart is Empty</p>
-          <p className="empty-desc">Explore our apparel catalog and pick your favorite items!</p>
-        </div>
-      ) : (
-        <div className="cart-content-scroll">
-          <div className="cart-items-list">
-            {cart.map((item) => (
-              <div key={`${item.id}-${item.size}`} className="cart-entry-card">
-                <div className="cart-item-row">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="cart-image"
-                    onError={(e) => {
-                      e.target.src = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=150&q=80';
-                    }}
-                  />
-                  <div className="cart-item-info">
-                    <p className="cart-item-name">
-                      <b>{item.name}</b>
-                    </p>
-                    <div className="cart-item-meta">
-                      <span className="cart-item-size">Size: {item.size}</span>
-                      <span className="cart-item-price">₹{item.price.toLocaleString("en-IN")} each</span>
-                    </div>
-
-                    {/* Quantity Stepper & Price Calculation */}
-                    <div className="cart-controls-row">
-                      <div className="qty-stepper">
-                        <button
-                          type="button"
-                          className="qty-btn"
-                          onClick={() => updateQty(item.id, item.size, -1)}
-                          title="Decrease quantity"
-                        >
-                          <Minus size={12} />
-                        </button>
-                        <span className="qty-value">{item.qty}</span>
-                        <button
-                          type="button"
-                          className="qty-btn"
-                          onClick={() => updateQty(item.id, item.size, 1)}
-                          title="Increase quantity"
-                        >
-                          <Plus size={12} />
-                        </button>
-                      </div>
-
-                      <span className="item-line-total">
-                        ₹{(item.qty * item.price).toLocaleString("en-IN")}
-                      </span>
-
-                      <button
-                        type="button"
-                        className="delete-item-btn"
-                        onClick={() => removeFromCart(item.id, item.size)}
-                        title="Remove item"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
+    <div
+      className="fixed inset-0 z-[90] overflow-y-auto bg-gradient-to-b from-stone-100 via-stone-50 to-white"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping Cart"
+    >
+      {/* Sticky Full-Width Top Header */}
+      <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-stone-200/90">
+        <div className="w-full px-4 sm:px-6 lg:px-10 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-stone-900 text-white flex items-center justify-center shadow-sm">
+              <ShoppingBag size={18} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg sm:text-xl font-black text-stone-900 tracking-tight m-0">
+                  Shopping Bag
+                </h2>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-stone-900 text-white">
+                  {totalCount} {totalCount === 1 ? 'item' : 'items'}
+                </span>
               </div>
-            ))}
+              <p className="text-xs text-stone-500 m-0">
+                SK STYLES • Complimentary express shipping on orders over ₹999
+              </p>
+            </div>
           </div>
 
-          {/* Calculations & Order Total */}
-          <div className="cart-calculation-card">
-            <div className="calc-row">
-              <span className="calc-label">Subtotal</span>
-              <span className="calc-val">₹{subtotal.toLocaleString("en-IN")}</span>
-            </div>
-
-            <div className="calc-row">
-              <span className="shipping-label">
-                <Truck size={14} /> Shipping
-              </span>
-              <span className="calc-val">
-                {shipping === 0 ? <strong className="free-text">FREE</strong> : `₹${shipping.toLocaleString("en-IN")}`}
-              </span>
-            </div>
-
-            {subtotal < 35 && subtotal > 0 && (
-              <div className="free-shipping-tip">
-                Add <strong>₹{(1999 - subtotal > 0 ? 1999 - subtotal : 0).toLocaleString("en-IN")}</strong> more for <strong>FREE SHIPPING!</strong>
-              </div>
+          <div className="flex items-center gap-2.5">
+            {cart.length > 0 && (
+              <button
+                type="button"
+                onClick={clearCart}
+                className="px-3.5 py-2 rounded-full text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors"
+              >
+                Clear All
+              </button>
             )}
-
-            <div className="calc-divider" />
-
-            <div className="total-row">
-              <span className="total-title">Total</span>
-              <span className="total-amount">₹{grandTotal.toLocaleString("en-IN")}</span>
-            </div>
-
             <button
               type="button"
-              className="checkout-btn"
-              onClick={handleProceedToCheckout}
+              onClick={handleContinueShopping}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-stone-800 bg-stone-100 hover:bg-stone-200 border border-stone-200 transition-colors"
             >
-              <span>Proceed to Checkout</span>
-              <ArrowRight size={16} />
+              <ArrowLeft size={15} />
+              <span className="hidden sm:inline">Continue Shopping</span>
+              <X size={15} className="sm:hidden" />
             </button>
-
-            <div className="cart-trust-badge">
-              <ShieldCheck size={14} className="text-emerald-500" />
-              <span>100% Secure Checkout & Free Returns</span>
-            </div>
           </div>
         </div>
-      )}
+      </header>
+
+      {/* Main Full-Width Content */}
+      <main className="w-full px-4 sm:px-6 lg:px-10 py-8">
+        {cart.length === 0 ? (
+          <div className="max-w-xl mx-auto my-12 rounded-3xl bg-white border border-stone-200 shadow-sm p-10 sm:p-14 text-center space-y-5">
+            <div className="w-20 h-20 rounded-full bg-stone-100 border border-stone-200 text-stone-400 flex items-center justify-center mx-auto">
+              <ShoppingBag size={36} />
+            </div>
+            <div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-stone-900 text-white mb-3">
+                <Sparkles size={11} className="text-amber-400" />
+                <span>SK STYLES BAG</span>
+              </span>
+              <h3 className="text-2xl font-black text-stone-900 tracking-tight">
+                Your Shopping Bag is Empty
+              </h3>
+              <p className="text-sm text-stone-500 mt-1.5">
+                Explore Kestrel footwear, heavyweight hoodies, and denim jackets to build your outfit.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setIsCartOpen(false);
+                setActiveTab('products');
+              }}
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-stone-900 hover:bg-rose-600 text-white text-sm font-bold transition-colors shadow-md"
+            >
+              <span>Explore Store</span>
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left 8 Columns: Full-Width Cart Items List */}
+            <div className="lg:col-span-8 space-y-4">
+              {cart.map((item) => (
+                <div
+                  key={`${item.id}-${item.size}`}
+                  className="rounded-2xl sm:rounded-3xl bg-white border border-stone-200/90 p-4 sm:p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6"
+                >
+                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-stone-100 border border-stone-200/80 p-2 shrink-0 flex items-center justify-center">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-full h-full object-contain"
+                      onError={(e) => {
+                        e.target.src =
+                          'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=150&q=80';
+                      }}
+                    />
+                  </div>
+
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {item.category && (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-stone-100 text-stone-600 border border-stone-200">
+                          {item.category}
+                        </span>
+                      )}
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-stone-900 text-white">
+                        Size: {item.size}
+                      </span>
+                    </div>
+
+                    <h3 className="text-base sm:text-lg font-extrabold text-stone-900 leading-snug">
+                      {item.name}
+                    </h3>
+
+                    <p className="text-xs sm:text-sm text-stone-500 font-medium">
+                      Unit price: ₹{item.price.toLocaleString('en-IN')}
+                    </p>
+                  </div>
+
+                  {/* Stepper, Line Total & Remove */}
+                  <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100">
+                    <div className="inline-flex items-center rounded-full bg-stone-100 border border-stone-200 p-1 gap-1">
+                      <button
+                        type="button"
+                        onClick={() => updateQty(item.id, item.size, -1)}
+                        title="Decrease quantity"
+                        aria-label="Decrease quantity"
+                        className="w-8 h-8 rounded-full bg-white hover:bg-stone-900 hover:text-white text-stone-800 flex items-center justify-center shadow-sm transition-colors"
+                      >
+                        <Minus size={13} />
+                      </button>
+                      <span className="min-w-[28px] text-center text-sm font-black text-stone-900">
+                        {item.qty}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => updateQty(item.id, item.size, 1)}
+                        title="Increase quantity"
+                        aria-label="Increase quantity"
+                        className="w-8 h-8 rounded-full bg-white hover:bg-stone-900 hover:text-white text-stone-800 flex items-center justify-center shadow-sm transition-colors"
+                      >
+                        <Plus size={13} />
+                      </button>
+                    </div>
+
+                    <div className="text-right min-w-[90px]">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
+                        Subtotal
+                      </span>
+                      <strong className="text-lg font-black text-stone-900">
+                        ₹{(item.qty * item.price).toLocaleString('en-IN')}
+                      </strong>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => removeFromCart(item.id, item.size)}
+                      title="Remove item"
+                      aria-label="Remove item"
+                      className="w-9 h-9 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-500 hover:text-white flex items-center justify-center transition-colors shrink-0"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Right 4 Columns: Sticky Order Summary */}
+            <aside className="lg:col-span-4 lg:sticky lg:top-24">
+              <div className="rounded-3xl bg-white border border-stone-200 shadow-lg p-6 sm:p-8 space-y-5">
+                <div className="flex items-center justify-between border-b border-stone-100 pb-4">
+                  <h3 className="text-lg font-black text-stone-900 tracking-tight m-0">
+                    Order Summary
+                  </h3>
+                  <span className="text-xs font-bold text-stone-500">
+                    {totalCount} {totalCount === 1 ? 'piece' : 'pieces'}
+                  </span>
+                </div>
+
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-center justify-between text-stone-600">
+                    <span>Subtotal</span>
+                    <span className="font-bold text-stone-900">
+                      ₹{subtotal.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-stone-600">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Truck size={15} className="text-stone-400" />
+                      <span>Express Shipping</span>
+                    </span>
+                    <span className="font-bold text-emerald-600">
+                      {shipping === 0 ? 'FREE' : `₹${shipping.toLocaleString('en-IN')}`}
+                    </span>
+                  </div>
+                </div>
+
+                {subtotal < 35 && subtotal > 0 && (
+                  <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
+                    Add <strong>₹{Math.max(0, 1999 - subtotal).toLocaleString('en-IN')}</strong> more for{' '}
+                    <strong>FREE Express Shipping</strong>.
+                  </div>
+                )}
+
+                <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 text-xs text-stone-600 flex items-center gap-2">
+                  <Sparkles size={14} className="text-amber-500 shrink-0" />
+                  <span>
+                    Have a Vault code like <strong className="font-mono text-stone-900">SKVAULT15</strong>? Ready at next step.
+                  </span>
+                </div>
+
+                <div className="border-t border-stone-200 pt-4 flex items-baseline justify-between">
+                  <span className="text-base font-extrabold text-stone-900">Total Payable</span>
+                  <span className="text-2xl font-black text-stone-900">
+                    ₹{grandTotal.toLocaleString('en-IN')}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleProceedToCheckout}
+                  className="w-full py-4 px-6 rounded-full bg-rose-600 hover:bg-stone-900 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-rose-600/25 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2"
+                >
+                  <span>Proceed to Checkout</span>
+                  <ArrowRight size={17} />
+                </button>
+
+                <div className="flex items-center justify-center gap-2 text-xs text-stone-500 font-medium pt-1">
+                  <ShieldCheck size={15} className="text-emerald-500" />
+                  <span>100% Secure Checkout &amp; 30-Day Free Returns</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        )}
+      </main>
     </div>
   );
 }

@@ -4,14 +4,12 @@ import { products } from '../data/productsData';
 import { categories } from '../data/categoriesData';
 import Sidebar from '../components/Sidebar';
 import ProductCard from '../components/ProductCard';
-import CartWidget from '../components/CartWidget';
 import ClothingRailHero from '@/components/ui/product-rail-gallery';
 import SneakerProductHeroDemo from '@/components/ui/sneaker-demo';
 import { RAIL_DEMO_ITEMS } from '@/components/ui/demo';
 import { 
   SlidersHorizontal, 
   PackageSearch, 
-  X, 
   ArrowDown, 
   Sparkles, 
   ShieldCheck, 
@@ -28,8 +26,6 @@ export default function StorePage() {
     setSelectedCategory, 
     searchQuery, 
     setSearchQuery, 
-    isCartOpen, 
-    setIsCartOpen,
     setActiveTab,
     addToCart,
     showToast
@@ -425,18 +421,6 @@ export default function StorePage() {
           </div>
         </div>
       </section>
-
-      {/* Floating / Slide-over Cart Drawer */}
-      {isCartOpen && (
-        <div className="cart-drawer-overlay" onClick={() => setIsCartOpen(false)}>
-          <div className="cart-drawer-panel" onClick={(e) => e.stopPropagation()}>
-            <button className="cart-drawer-close" onClick={() => setIsCartOpen(false)}>
-              <X size={20} />
-            </button>
-            <CartWidget />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

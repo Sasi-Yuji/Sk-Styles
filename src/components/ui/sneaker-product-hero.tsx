@@ -610,8 +610,8 @@ export default function SneakerProductHero({
   background:radial-gradient(var(--snp-gs,48% 62%) at calc(50% + var(--mx,0%)) calc(var(--snp-gy,52%) + var(--my,0%)),color-mix(in oklab,var(--t) 42%,transparent),transparent 72%),
     color-mix(in oklab,var(--t) 15%,color-mix(in oklab,var(--color-foreground) 4%,var(--color-background)))}
 .snp-bg[data-on="true"]{opacity:1}
-.snp-body{position:relative;flex:1;display:grid;grid-template-columns:20cqw minmax(0,1fr) 17cqw;column-gap:3cqw;align-items:start;align-content:center;
-  padding:4cqw 9cqw 4cqw 7.3cqw;overflow:hidden}
+.snp-body{position:relative;flex:1;display:grid;grid-template-columns:minmax(180px,20cqw) minmax(0,1fr) minmax(185px,18cqw);column-gap:2.8cqw;align-items:start;align-content:center;
+  padding:4cqw 6cqw 4cqw 6.5cqw;overflow:hidden}
 .snp-info{align-self:start;position:relative;z-index:1}
 .snp-eyebrow{margin:0;font-size:max(12px,1.5cqw);color:var(--color-muted-foreground)}
 .snp-title{margin:2cqw 0 0;font-size:max(22px,2.4cqw);line-height:1.18;font-weight:600;letter-spacing:-.01em;max-width:17cqw;text-wrap:balance}
@@ -649,39 +649,39 @@ export default function SneakerProductHero({
   filter:drop-shadow(0 1.6cqw 1.4cqw rgba(0,0,0,.12))}
 .snp-floor{position:absolute;left:18%;right:14%;top:50%;height:4cqw;translate:0 6.6cqw;border-radius:50%;
   background:radial-gradient(closest-side,rgba(0,0,0,.22),transparent);filter:blur(4px)}
-.snp-buy{align-self:start;font-size:max(11px,1.25cqw);position:relative;z-index:1}
-.snp-label{display:block;font-size:max(12px,1.45cqw);color:var(--color-muted-foreground);letter-spacing:.02em}
-.snp-sizes{display:flex;gap:1.6cqw;margin-top:1.5cqw}
-.snp-size{width:max(32px,3.1cqw);height:max(32px,3.1cqw);border-radius:50%;display:grid;place-items:center;
-  border:1.5px solid var(--color-foreground);font-size:max(11px,1.15cqw);font-weight:500;transition:background .25s,color .25s,transform .2s}
+.snp-buy{align-self:start;font-size:clamp(11px,.95cqw,14px);position:relative;z-index:1}
+.snp-label{display:block;font-size:clamp(11px,1.05cqw,14px);color:var(--color-muted-foreground);letter-spacing:.02em}
+.snp-sizes{display:flex;gap:clamp(8px,1cqw,14px);margin-top:clamp(8px,.95cqw,14px)}
+.snp-size{width:clamp(30px,2.3cqw,36px);height:clamp(30px,2.3cqw,36px);border-radius:50%;display:grid;place-items:center;
+  border:1.5px solid var(--color-foreground);font-size:clamp(11px,.9cqw,13px);font-weight:500;transition:background .25s,color .25s,transform .2s}
 .snp-size:not(:disabled):hover{transform:scale(1.07)}
 .snp-size[aria-pressed="true"]{background:var(--color-foreground);color:var(--color-background)}
 .snp-size:disabled{opacity:.35;cursor:not-allowed;border-width:1px}
-.snp-stock{display:flex;align-items:center;gap:.6cqw;margin-top:1.2cqw;font-size:max(10px,.95cqw);color:var(--color-muted-foreground)}
-.snp-stock::before{content:"";width:max(6px,.55cqw);height:max(6px,.55cqw);border-radius:50%;background:#22c55e}
+.snp-stock{display:flex;align-items:center;gap:.45cqw;margin-top:clamp(6px,.85cqw,12px);font-size:clamp(10px,.8cqw,12px);color:var(--color-muted-foreground)}
+.snp-stock::before{content:"";width:max(5px,.42cqw);height:max(5px,.42cqw);border-radius:50%;background:#22c55e}
 .snp-stock[data-tone="low"]{color:#c2410c}
 .snp-stock[data-tone="low"]::before{background:#f97316}
 .snp-stock[data-tone="out"]::before{background:var(--color-muted-foreground)}
-.snp-row{display:flex;align-items:center;justify-content:space-between;margin-top:3cqw}
-.snp-rating{display:flex;align-items:center;gap:.6cqw}
+.snp-row{display:flex;align-items:center;justify-content:space-between;margin-top:clamp(14px,1.9cqw,26px)}
+.snp-rating{display:flex;align-items:center;gap:.5cqw}
 .snp-stars{position:relative;display:inline-block;color:var(--color-muted-foreground)}
-.snp-starrow{display:flex;gap:.35cqw}
+.snp-starrow{display:flex;gap:.25cqw}
 .snp-starfill{position:absolute;inset:0;color:var(--color-foreground);transition:clip-path .6s cubic-bezier(.2,.8,.2,1)}
-.snp-stars svg{width:max(11px,1.25cqw);height:max(11px,1.25cqw)}
-.snp-count{font-size:max(10px,1cqw);color:var(--color-muted-foreground);font-variant-numeric:tabular-nums}
-.snp-price{display:inline-block;font-weight:600;font-size:max(13px,1.4cqw);font-variant-numeric:tabular-nums}
-.snp-colour{margin-top:3.1cqw}
-.snp-swatches{display:flex;gap:2.4cqw;margin-top:3.2cqw}
-.snp-swatch{width:max(30px,3.1cqw);height:max(30px,3.1cqw);border-radius:50%;background:var(--sw);
+.snp-stars svg{width:clamp(11px,.95cqw,14px);height:clamp(11px,.95cqw,14px)}
+.snp-count{font-size:clamp(10px,.82cqw,12px);color:var(--color-muted-foreground);font-variant-numeric:tabular-nums}
+.snp-price{display:inline-block;font-weight:600;font-size:clamp(13px,1.1cqw,16px);font-variant-numeric:tabular-nums}
+.snp-colour{margin-top:clamp(14px,1.9cqw,26px)}
+.snp-swatches{display:flex;gap:clamp(12px,1.45cqw,20px);margin-top:clamp(10px,1.45cqw,20px)}
+.snp-swatch{width:clamp(24px,2.15cqw,32px);height:clamp(24px,2.15cqw,32px);border-radius:50%;background:var(--sw);
   box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-foreground) 22%,transparent);transition:box-shadow .3s,transform .2s}
 .snp-swatch:hover{transform:scale(1.08)}
-.snp-swatch[aria-pressed="true"]{box-shadow:inset 0 0 0 max(3px,.3cqw) var(--sw),inset 0 0 0 max(6px,.65cqw) var(--color-background),
+.snp-swatch[aria-pressed="true"]{box-shadow:inset 0 0 0 max(2.5px,.22cqw) var(--sw),inset 0 0 0 max(5px,.46cqw) var(--color-background),
   inset 0 0 0 20cqw var(--sw)}
-.snp-actions{position:relative;display:flex;align-items:center;gap:3.6cqw;margin-top:4.2cqw}
-.snp-cta{height:max(40px,4.4cqw);padding:0 2cqw;background:var(--color-foreground);color:var(--color-background);
-  font-weight:600;font-size:max(11px,1.15cqw);letter-spacing:.02em;white-space:nowrap;transition:transform .15s}
+.snp-actions{position:relative;display:flex;align-items:center;gap:clamp(14px,2.1cqw,26px);margin-top:clamp(16px,2.4cqw,32px)}
+.snp-cta{height:clamp(38px,3.1cqw,46px);padding:0 1.5cqw;background:var(--color-foreground);color:var(--color-background);
+  font-weight:600;font-size:clamp(11px,.92cqw,13px);letter-spacing:.02em;white-space:nowrap;transition:transform .15s}
 .snp-cta:active{transform:scale(.96)}
-.snp-cta{position:relative;display:grid;place-items:center;min-width:max(150px,11.6cqw);overflow:hidden;transition:transform .15s,background .35s}
+.snp-cta{position:relative;display:grid;place-items:center;min-width:clamp(132px,9.4cqw,158px);overflow:hidden;transition:transform .15s,background .35s}
 .snp-cta>span{grid-area:1/1;display:inline-flex;align-items:center;gap:.6em;transition:opacity .25s,transform .4s cubic-bezier(.2,.8,.2,1)}
 .snp-cta-busy,.snp-cta-done{opacity:0;transform:translateY(70%)}
 .snp-cta[data-state="busy"] .snp-cta-idle,.snp-cta[data-state="done"] .snp-cta-idle{opacity:0;transform:translateY(-70%)}
@@ -693,7 +693,7 @@ export default function SneakerProductHero({
   stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .45s .12s ease}
 .snp-cta[data-state="done"] .snp-cta-done svg{stroke-dashoffset:0}
 .snp-cta:disabled{opacity:.45;cursor:not-allowed}
-.snp-like{position:relative;width:max(24px,2.4cqw);height:max(24px,2.4cqw);display:grid;place-items:center}
+.snp-like{position:relative;width:clamp(22px,1.85cqw,28px);height:clamp(22px,1.85cqw,28px);display:grid;place-items:center}
 .snp-like>svg{width:80%;height:80%;overflow:visible}
 .snp-like>svg path{fill:none;stroke:currentColor;stroke-width:1.8;transition:fill .3s,stroke .3s}
 .snp-like[aria-pressed="true"]>svg path{fill:var(--snp-like);stroke:var(--snp-like)}
@@ -734,7 +734,7 @@ export default function SneakerProductHero({
 .snp-rail button{flex:none;width:76px;height:48px;border-radius:8px;overflow:hidden;opacity:.55;transition:opacity .2s;
   background:color-mix(in oklab,var(--snp-tint) 12%,var(--color-background))}
 .snp-rail button[aria-current="true"]{opacity:1;box-shadow:0 0 0 2px var(--color-foreground)}
-@container (max-width:760px){
+@container (max-width:820px){
   .snp-body{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding:24px 20px 72px;row-gap:8px;align-items:start}
   .snp-desc{max-width:none;margin-top:12px}
   .snp-thumbs{margin-top:16px;gap:16px}
@@ -749,10 +749,12 @@ export default function SneakerProductHero({
   .snp-floor{height:9cqw;translate:0 15cqw}
   .snp-buy{order:1}
   .snp-sizes{gap:10px;margin-top:10px}
+  .snp-size{width:32px;height:32px;font-size:12px}
   .snp-row,.snp-colour{margin-top:18px}
   .snp-rating{gap:6px}
-  .snp-swatches{margin-top:12px;gap:16px}
-  .snp-actions{margin-top:22px;gap:20px}
+  .snp-swatches{margin-top:12px;gap:14px}
+  .snp-swatch{width:28px;height:28px}
+  .snp-actions{margin-top:22px;gap:16px}
   .snp-cta{flex:1}
   .snp-stock{margin-top:8px;gap:6px}
   .snp-hint{bottom:2%}

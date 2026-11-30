@@ -3,7 +3,6 @@ import { useCart } from '../context/CartContext';
 import { products } from '../data/productsData';
 import Sidebar from '../components/Sidebar';
 import ProductCard from '../components/ProductCard';
-import CartWidget from '../components/CartWidget';
 import { 
   SlidersHorizontal, 
   PackageSearch, 
@@ -22,7 +21,6 @@ export default function ProductPage() {
     setSelectedCategory, 
     searchQuery, 
     setSearchQuery, 
-    isCartOpen, 
     setIsCartOpen 
   } = useCart();
 
@@ -229,18 +227,6 @@ export default function ProductPage() {
           )}
         </main>
       </div>
-
-      {/* Floating / Slide-over Cart Drawer */}
-      {isCartOpen && (
-        <div className="cart-drawer-overlay" onClick={() => setIsCartOpen(false)}>
-          <div className="cart-drawer-panel" onClick={(e) => e.stopPropagation()}>
-            <button className="cart-drawer-close" onClick={() => setIsCartOpen(false)}>
-              <X size={20} />
-            </button>
-            <CartWidget />
-          </div>
-        </div>
-      )}
     </div>
   );
 }
