@@ -1,5 +1,5 @@
-import React from 'react';
-import { useCart } from '../context/CartContext';
+import React, { useState } from 'react';
+import { useCart, FREE_SHIPPING_THRESHOLD } from '../context/CartContext';
 import {
   ShoppingBag,
   Trash2,
@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Truck,
   Sparkles,
+  Tag,
   X,
 } from 'lucide-react';
 
@@ -23,10 +24,17 @@ export default function CartWidget() {
     shipping,
     grandTotal,
     totalCount,
+    appliedPromo,
+    promoRule,
+    discountAmount,
+    applyPromoCode,
+    removePromoCode,
     setIsCartOpen,
     setIsCheckoutOpen,
     setActiveTab,
   } = useCart();
+
+  const [promoInput, setPromoInput] = useState('');
 
   const handleProceedToCheckout = () => {
     setIsCartOpen(false);
@@ -231,6 +239,18 @@ export default function CartWidget() {
                     </span>
                   </div>
 
+                  {discountAmount > 0 && promoRule && (
+                    <div className="flex items-center justify-between text-emerald-700">
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <Tag size={14} />
+                        <span>{promoRule.code} ({promoRule.value}% off)</span>
+                      </span>
+                      <span className="font-bold">
+                        -₹{discountAmount.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between text-stone-600">
                     <span className="inline-flex items-center gap-1.5">
                       <Truck size={15} className="text-stone-400" />
@@ -242,18 +262,69 @@ export default function CartWidget() {
                   </div>
                 </div>
 
-                {subtotal < 35 && subtotal > 0 && (
+                {subtotal < FREE_SHIPPING_THRESHOLD && subtotal > 0 && (
                   <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
-                    Add <strong>₹{Math.max(0, 1999 - subtotal).toLocaleString('en-IN')}</strong> more for{' '}
-                    <strong>FREE Express Shipping</strong>.
+                    Add <strong>₹{Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal).toLocaleString('en-IN')}</strong> more for{' '}
+                    <strong>FREE Express Shipping</strong>!
                   </div>
                 )}
 
-                <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 text-xs text-stone-600 flex items-center gap-2">
-                  <Sparkles size={14} className="text-amber-500 shrink-0" />
-                  <span>
-                    Have a Vault code like <strong className="font-mono text-stone-900">SKVAULT15</strong>? Ready at next step.
-                  </span>
+                {/* Promo Code Redemption */}
+                <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2.5">
+                  {appliedPromo ? (
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 text-emerald-700 font-bold">
+                        <Tag size={14} />
+                        <span>
+                          <span className="font-mono">{appliedPromo}</span> applied
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={removePromoCode}
+                        className="text-rose-600 hover:text-rose-700 font-bold"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (applyPromoCode(promoInput)) setPromoInput('');
+                        }}
+                        className="flex items-center gap-2"
+                      >
+                        <input
+                          type="text"
+                          value={promoInput}
+                          onChange={(e) => setPromoInput(e.target.value)}
+                          placeholder="Promo code (e.g. SKVAULT15)"
+                          className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-900 uppercase outline-none focus:border-stone-900"
+                        />
+                        <button
+                          type="submit"
+                          className="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-rose-600 text-white text-xs font-bold transition-colors shrink-0"
+                        >
+                          Apply
+                        </button>
+                      </form>
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-stone-500">
+                        <span>Try:</span>
+                        {['SKVAULT15', 'SKWELCOME10'].map((code) => (
+                          <button
+                            key={code}
+                            type="button"
+                            onClick={() => applyPromoCode(code)}
+                            className="px-2 py-0.5 rounded-full bg-white border border-stone-200 hover:border-stone-900 font-mono font-bold text-stone-700 transition-colors"
+                          >
+                            {code}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <div className="border-t border-stone-200 pt-4 flex items-baseline justify-between">

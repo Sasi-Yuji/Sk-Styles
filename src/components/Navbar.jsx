@@ -24,6 +24,7 @@ export default function Navbar() {
     totalCount, 
     wishlist, 
     setIsCartOpen,
+    setIsWishlistOpen,
     user,
     logout
   } = useCart();
@@ -92,7 +93,15 @@ export default function Navbar() {
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-                if (activeTab !== 'home') setActiveTab('home');
+                if (activeTab !== 'products') setActiveTab('products');
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  if (activeTab !== 'products') setActiveTab('products');
+                  setTimeout(() => {
+                    document.getElementById('products-catalog')?.scrollIntoView({ behavior: 'smooth' });
+                  }, 80);
+                }
               }}
               className="nav-search-input"
             />
@@ -112,10 +121,9 @@ export default function Navbar() {
             {/* Wishlist */}
             <button 
               className="icon-action-btn"
-              onClick={() => {
-                setActiveTab('home');
-              }}
+              onClick={() => setIsWishlistOpen((prev) => !prev)}
               title={`Wishlist (${wishlist.length} saved)`}
+              aria-label="Open Wishlist"
             >
               <Heart size={19} className={wishlist.length > 0 ? 'text-red-500 fill-red-500' : ''} />
               {wishlist.length > 0 && (
@@ -184,7 +192,16 @@ export default function Navbar() {
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
-                  if (activeTab !== 'home') setActiveTab('home');
+                  if (activeTab !== 'products') setActiveTab('products');
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    setMobileMenuOpen(false);
+                    if (activeTab !== 'products') setActiveTab('products');
+                    setTimeout(() => {
+                      document.getElementById('products-catalog')?.scrollIntoView({ behavior: 'smooth' });
+                    }, 80);
+                  }
                 }}
                 className="bg-transparent text-white text-sm outline-none w-full"
               />

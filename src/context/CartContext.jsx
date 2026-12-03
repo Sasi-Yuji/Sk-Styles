@@ -2,6 +2,15 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const CartContext = createContext();
 
+const PROMO_RULES = {
+  SKVAULT15: { code: 'SKVAULT15', type: 'percent', value: 15, minSubtotal: 0, label: '15% Vault Discount' },
+  SKSTYLE100: { code: 'SKSTYLE100', type: 'percent', value: 20, minSubtotal: 1499, label: '20% Referral Offer' },
+  SKWELCOME10: { code: 'SKWELCOME10', type: 'percent', value: 10, minSubtotal: 0, label: '10% Welcome Offer' },
+};
+
+export const FREE_SHIPPING_THRESHOLD = 999;
+export const STANDARD_SHIPPING_FEE = 99;
+
 export function CartProvider({ children }) {
   // Cart state persisted in localStorage
   const [cart, setCart] = useState(() => {
@@ -33,6 +42,26 @@ export function CartProvider({ children }) {
     }
   });
 
+  // Order history state persisted in localStorage
+  const [orders, setOrders] = useState(() => {
+    try {
+      const saved = localStorage.getItem('sk_orders');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Applied promo code state
+  const [appliedPromo, setAppliedPromo] = useState(() => {
+    try {
+      const saved = localStorage.getItem('sk_promo');
+      return saved && PROMO_RULES[saved] ? saved : '';
+    } catch {
+      return '';
+    }
+  });
+
   // Active page navigation
   const [activeTab, setActiveTab] = useState('home');
 
@@ -40,11 +69,11 @@ export function CartProvider({ children }) {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Cart drawer open state (especially for mobile / quick drawer)
+  // Drawers & Modals state
   const [isCartOpen, setIsCartOpen] = useState(false);
-
-  // Checkout modal open state
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
 
   // Toast notification system
   const [toasts, setToasts] = useState([]);
@@ -56,6 +85,18 @@ export function CartProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('sk_wishlist', JSON.stringify(wishlist));
   }, [wishlist]);
+
+  useEffect(() => {
+    localStorage.setItem('sk_orders', JSON.stringify(orders));
+  }, [orders]);
+
+  useEffect(() => {
+    if (appliedPromo) {
+      localStorage.setItem('sk_promo', appliedPromo);
+    } else {
+      localStorage.removeItem('sk_promo');
+    }
+  }, [appliedPromo]);
 
   useEffect(() => {
     if (user) {
@@ -84,7 +125,7 @@ export function CartProvider({ children }) {
       );
       if (existingIndex > -1) {
         const updated = [...prev];
-        updated[existingIndex].qty += 1;
+        updated[existingIndex] = { ...updated[existingIndex], qty: updated[existingIndex].qty + 1 };
         return updated;
       }
       return [
@@ -124,6 +165,7 @@ export function CartProvider({ children }) {
 
   const clearCart = () => {
     setCart([]);
+    setAppliedPromo('');
   };
 
   const toggleWishlist = (product) => {
@@ -151,8 +193,50 @@ export function CartProvider({ children }) {
 
   const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.qty * item.price, 0);
-  const shipping = subtotal > 35 || subtotal === 0 ? 0 : 4.99;
-  const grandTotal = subtotal + shipping;
+
+  const promoRule = appliedPromo ? PROMO_RULES[appliedPromo] : null;
+  const promoEligible = promoRule ? subtotal >= promoRule.minSubtotal : false;
+  const discountAmount =
+    promoRule && promoEligible && subtotal > 0
+      ? Math.round((subtotal * promoRule.value) / 100)
+      : 0;
+
+  const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+  const shipping =
+    subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : STANDARD_SHIPPING_FEE;
+  const grandTotal = discountedSubtotal + shipping;
+
+  const applyPromoCode = (rawCode) => {
+    const code = (rawCode || '').trim().toUpperCase();
+    if (!code) {
+      showToast('Enter a promo code first (e.g. SKVAULT15).', 'warning');
+      return false;
+    }
+    const rule = PROMO_RULES[code];
+    if (!rule) {
+      showToast(`Invalid promo code "${code}". Try SKVAULT15 or SKWELCOME10.`, 'warning');
+      return false;
+    }
+    if (subtotal < rule.minSubtotal) {
+      showToast(
+        `${code} requires a minimum bag subtotal of ₹${rule.minSubtotal.toLocaleString('en-IN')}.`,
+        'warning'
+      );
+      return false;
+    }
+    setAppliedPromo(code);
+    showToast(`Applied ${code} (${rule.label})!`, 'success');
+    return true;
+  };
+
+  const removePromoCode = () => {
+    setAppliedPromo('');
+    showToast('Promo code removed', 'info');
+  };
+
+  const addOrder = (order) => {
+    setOrders((prev) => [order, ...prev].slice(0, 15));
+  };
 
   return (
     <CartContext.Provider
@@ -167,6 +251,13 @@ export function CartProvider({ children }) {
         user,
         login,
         logout,
+        orders,
+        addOrder,
+        appliedPromo,
+        promoRule,
+        discountAmount,
+        applyPromoCode,
+        removePromoCode,
         activeTab,
         setActiveTab,
         selectedCategory,
@@ -175,8 +266,12 @@ export function CartProvider({ children }) {
         setSearchQuery,
         isCartOpen,
         setIsCartOpen,
+        isWishlistOpen,
+        setIsWishlistOpen,
         isCheckoutOpen,
         setIsCheckoutOpen,
+        quickViewProduct,
+        setQuickViewProduct,
         toasts,
         showToast,
         removeToast,

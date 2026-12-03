@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { Heart, ShoppingBag, Star, Check } from 'lucide-react';
+import { Heart, ShoppingBag, Star, Check, Eye } from 'lucide-react';
 
 export default function ProductCard({ product }) {
-  const { addToCart, wishlist, toggleWishlist } = useCart();
+  const { addToCart, wishlist, toggleWishlist, setQuickViewProduct } = useCart();
   const [selectedSize, setSelectedSize] = useState(product.sizes ? product.sizes[0] : 'M');
   const [isAdded, setIsAdded] = useState(false);
 
@@ -34,15 +34,25 @@ export default function ProductCard({ product }) {
           <Heart size={18} fill={isFavorited ? "#e63946" : "none"} color={isFavorited ? "#e63946" : "#444"} />
         </button>
 
-        {/* Product Image */}
+        {/* Product Image (Click for Quick View) */}
         <img
           src={product.image}
           alt={product.name}
-          className="product-img"
+          onClick={() => setQuickViewProduct(product)}
+          className="product-img cursor-pointer"
           onError={(e) => {
             e.target.src = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=600&q=80';
           }}
         />
+
+        <button
+          type="button"
+          onClick={() => setQuickViewProduct(product)}
+          className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-white/90 hover:bg-stone-900 text-stone-800 hover:text-white border border-stone-200 text-[10px] font-bold shadow-sm inline-flex items-center gap-1 transition-colors"
+        >
+          <Eye size={11} />
+          <span>Quick View</span>
+        </button>
       </div>
 
       <div className="product-details">
@@ -56,7 +66,11 @@ export default function ProductCard({ product }) {
           )}
         </div>
 
-        <h3 className="product-title" title={product.name}>
+        <h3
+          className="product-title cursor-pointer hover:text-rose-600 transition-colors"
+          title={product.name}
+          onClick={() => setQuickViewProduct(product)}
+        >
           {product.name}
         </h3>
 

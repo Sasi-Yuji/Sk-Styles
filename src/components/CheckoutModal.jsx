@@ -22,11 +22,19 @@ export default function CheckoutModal({ onClose }) {
     grandTotal,
     subtotal,
     shipping,
+    discountAmount,
+    appliedPromo,
+    promoRule,
+    applyPromoCode,
+    removePromoCode,
     clearCart,
+    addOrder,
     showToast,
     user,
     setIsCartOpen,
   } = useCart();
+
+  const [promoInput, setPromoInput] = useState('');
 
   const [formData, setFormData] = useState({
     name: user ? user.name : '',
@@ -59,6 +67,20 @@ export default function CheckoutModal({ onClose }) {
   const completeOrder = () => {
     const generatedId = 'SK-' + Math.floor(100000 + Math.random() * 900000);
     setPaidSummary({ total: grandTotal, count: cart.length });
+    addOrder({
+      id: generatedId,
+      date: new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+      items: cart,
+      total: grandTotal,
+      discount: discountAmount,
+      shipping,
+      paymentMethod: formData.paymentMethod,
+      city: formData.city,
+    });
     setOrderId(generatedId);
     setIsSuccess(true);
     setIsSubmitting(false);
@@ -309,26 +331,69 @@ export default function CheckoutModal({ onClose }) {
                   ))}
                 </div>
 
-                <div className="border-t border-stone-200 pt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                  <div className="flex items-center gap-4 text-stone-600">
-                    <span>
-                      Subtotal:{' '}
-                      <strong className="text-stone-900">
-                        ₹{subtotal.toLocaleString('en-IN')}
+                <div className="border-t border-stone-200 pt-2.5 space-y-2 text-xs sm:text-sm">
+                  {appliedPromo ? (
+                    <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                      <span className="font-bold text-emerald-700">
+                        Code <span className="font-mono">{appliedPromo}</span> ({promoRule?.value}% off): -₹
+                        {discountAmount.toLocaleString('en-IN')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={removePromoCode}
+                        className="font-bold text-rose-600 hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={promoInput}
+                        onChange={(e) => setPromoInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (applyPromoCode(promoInput)) setPromoInput('');
+                          }
+                        }}
+                        placeholder="Promo code (SKVAULT15)"
+                        className="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-semibold text-stone-900 uppercase outline-none focus:bg-white focus:border-stone-900"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (applyPromoCode(promoInput)) setPromoInput('');
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-rose-600 text-white text-xs font-bold transition-colors shrink-0"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3 text-stone-600 text-xs">
+                      <span>
+                        Subtotal:{' '}
+                        <strong className="text-stone-900">
+                          ₹{subtotal.toLocaleString('en-IN')}
+                        </strong>
+                      </span>
+                      <span>
+                        Shipping:{' '}
+                        <strong className="text-emerald-600">
+                          {shipping === 0 ? 'FREE' : `₹${shipping.toLocaleString('en-IN')}`}
+                        </strong>
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-xs font-bold text-stone-500">Total:</span>
+                      <strong className="text-lg font-black text-rose-600">
+                        ₹{grandTotal.toLocaleString('en-IN')}
                       </strong>
-                    </span>
-                    <span>
-                      Shipping:{' '}
-                      <strong className="text-emerald-600">
-                        {shipping === 0 ? 'FREE' : `₹${shipping.toLocaleString('en-IN')}`}
-                      </strong>
-                    </span>
-                  </div>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-xs font-bold text-stone-500">Total:</span>
-                    <strong className="text-lg font-black text-rose-600">
-                      ₹{grandTotal.toLocaleString('en-IN')}
-                    </strong>
+                    </div>
                   </div>
                 </div>
               </section>

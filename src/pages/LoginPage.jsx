@@ -15,11 +15,12 @@ import {
   Sparkles,
   Award,
   ShieldCheck,
-  LogOut
+  LogOut,
+  Package
 } from 'lucide-react';
 
 export default function LoginPage() {
-  const { user, login, logout, setActiveTab, showToast } = useCart();
+  const { user, login, logout, orders, setActiveTab, showToast } = useCart();
   const [activeMode, setActiveMode] = useState('login'); // 'login' | 'signup' | 'contact'
   
   // Login / Signup State
@@ -301,6 +302,46 @@ export default function LoginPage() {
                     showToast(`Promo code ${code} copied for extra 15% off!`, 'success')
                   }
                 />
+
+                {/* Recent Orders History */}
+                <div className="text-left rounded-2xl bg-stone-50 border border-stone-200/90 p-4 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-stone-600 inline-flex items-center gap-1.5">
+                      <Package size={13} className="text-rose-600" />
+                      <span>Recent Orders ({orders.length})</span>
+                    </span>
+                    {orders.length > 0 && (
+                      <span className="text-[10px] font-bold text-emerald-600">Express Queue</span>
+                    )}
+                  </div>
+
+                  {orders.length === 0 ? (
+                    <p className="text-xs text-stone-500 m-0">
+                      No orders placed yet. Your completed checkouts will appear here.
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
+                      {orders.slice(0, 4).map((ord) => (
+                        <div
+                          key={ord.id}
+                          className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-stone-200/80 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <strong className="font-extrabold text-stone-900 block">
+                              {ord.id} · {ord.items?.length || 1} {ord.items?.length === 1 ? 'item' : 'items'}
+                            </strong>
+                            <span className="text-[10px] text-stone-500 block truncate">
+                              {ord.date} · {ord.paymentMethod?.toUpperCase()} {ord.city ? `· ${ord.city}` : ''}
+                            </span>
+                          </div>
+                          <strong className="font-black text-stone-900 shrink-0">
+                            ₹{Number(ord.total || 0).toLocaleString('en-IN')}
+                          </strong>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 pt-1">
                   <button

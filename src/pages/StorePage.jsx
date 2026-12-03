@@ -1,20 +1,12 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useRef } from 'react';
 import { useCart } from '../context/CartContext';
 import { products } from '../data/productsData';
-import { categories } from '../data/categoriesData';
-import Sidebar from '../components/Sidebar';
-import ProductCard from '../components/ProductCard';
 import ClothingRailHero from '@/components/ui/product-rail-gallery';
 import SneakerProductHeroDemo from '@/components/ui/sneaker-demo';
 import { RAIL_DEMO_ITEMS } from '@/components/ui/demo';
 import { 
-  SlidersHorizontal, 
-  PackageSearch, 
   ArrowDown, 
   Sparkles, 
-  ShieldCheck, 
-  Truck, 
-  Clock, 
   Layers,
   ArrowRight,
   ShoppingBag
@@ -22,16 +14,12 @@ import {
 
 export default function StorePage() {
   const { 
-    selectedCategory, 
     setSelectedCategory, 
-    searchQuery, 
-    setSearchQuery, 
     setActiveTab,
     addToCart,
     showToast
   } = useCart();
 
-  const [sortBy, setSortBy] = useState('featured');
   const railRef = useRef(null);
 
   const scrollToCatalog = () => {
@@ -49,33 +37,6 @@ export default function StorePage() {
   const scrollToRail = () => {
     railRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
-
-  // Filter & sort logic
-  const filteredProducts = useMemo(() => {
-    return products
-      .filter((p) => {
-        // Category match
-        if (selectedCategory === 'all') return true;
-        if (selectedCategory === 'new') return p.isNew;
-        return p.category.toLowerCase() === selectedCategory.toLowerCase();
-      })
-      .filter((p) => {
-        // Search query match
-        if (!searchQuery.trim()) return true;
-        const query = searchQuery.toLowerCase().trim();
-        return (
-          p.name.toLowerCase().includes(query) ||
-          p.category.toLowerCase().includes(query) ||
-          (p.description && p.description.toLowerCase().includes(query))
-        );
-      })
-      .sort((a, b) => {
-        if (sortBy === 'price-low') return a.price - b.price;
-        if (sortBy === 'price-high') return b.price - a.price;
-        if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0);
-        return 0; // featured
-      });
-  }, [selectedCategory, searchQuery, sortBy]);
 
   return (
     <div className="store-page-root">
@@ -264,7 +225,7 @@ export default function StorePage() {
                       addToCart({
                         id: 1,
                         name: first.name,
-                        price: 999,
+                        price: 1499,
                         image: first.image || '/shir.webp',
                         category: 'Shirt'
                       }, 'M');
@@ -272,7 +233,7 @@ export default function StorePage() {
                     className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition-all hover:bg-slate-50 hover:border-slate-400"
                   >
                     <Sparkles size={14} className="text-amber-500" />
-                    <span>Pick Rail Favorite (₹999)</span>
+                    <span>Pick Rail Favorite (₹1,499)</span>
                   </button>
                 </div>
               }
