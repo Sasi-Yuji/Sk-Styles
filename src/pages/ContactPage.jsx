@@ -235,9 +235,12 @@ export default function ContactPage() {
                       storeSettings.storeName
                     );
                     showToast(`Message sent to ${storeSettings.supportEmail}!`, 'success');
-                  } catch {
+                  } catch (err) {
+                    const msg = err instanceof Error ? err.message : '';
                     showToast(
-                      `Unable to reach mail service — email ${storeSettings.supportEmail} directly.`,
+                      msg
+                        ? `${msg} (Check ${storeSettings.supportEmail} inbox & Spam for activation email)`
+                        : `Unable to reach mail service — email ${storeSettings.supportEmail} directly.`,
                       'warning'
                     );
                   }

@@ -23,12 +23,19 @@ export async function sendSupportEmail(
       _replyto: data.email,
       _subject: `New Message for ${storeName} from ${data.name || data.email}`,
       _template: 'table',
+      _captcha: 'false',
+      _honey: '',
     }),
   });
 
-  if (!res.ok) {
-    throw new Error(`FormSubmit failed with status ${res.status}`);
+  const payload = (await res.json().catch(() => ({}))) as {
+    success?: string | boolean;
+    message?: string;
+  };
+
+  if (!res.ok || payload.success === false || payload.success === 'false') {
+    throw new Error(payload.message || `FormSubmit failed with status ${res.status}`);
   }
 
-  return res.json();
+  return payload;
 }
