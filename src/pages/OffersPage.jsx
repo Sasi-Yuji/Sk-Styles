@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
-import { trendingOffers, faqs } from '../data/faqData';
+import { faqs } from '../data/faqData';
 import { VaultMembershipCard } from '@/components/ui/vault-membership-card';
 import { 
   ChevronDown, 
@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 export default function OffersPage() {
-  const { addToCart, showToast, user, setActiveTab } = useCart();
+  const { storeSettings, offers: trendingOffers, addToCart, showToast, user, setActiveTab } = useCart();
   const [expandedOffer, setExpandedOffer] = useState(null);
   const [activeFaq, setActiveFaq] = useState(1);
   const [selectedFaqCategory, setSelectedFaqCategory] = useState('All');
@@ -378,6 +378,8 @@ export default function OffersPage() {
             <div className="lg:col-span-6 flex justify-center">
               <VaultMembershipCard
                 variant="obsidian"
+                brandName={storeSettings.storeName}
+                brandLogo={storeSettings.logo}
                 memberName={user?.name || 'VIP GUEST'}
                 memberEmail={user?.email}
                 promoCode="SKVAULT15"
@@ -485,7 +487,7 @@ export default function OffersPage() {
               Live Concierge Chat
             </button>
             <a
-              href="mailto:support@skstyles.com"
+              href={`mailto:${storeSettings.supportEmail}`}
               className="px-5 py-2.5 rounded-full bg-white/10 border border-white/20 text-white font-semibold text-xs hover:bg-white/20 transition-colors"
             >
               Email Support

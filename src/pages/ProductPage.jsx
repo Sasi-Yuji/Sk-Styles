@@ -1,27 +1,26 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useCart } from '../context/CartContext';
-import { products } from '../data/productsData';
 import Sidebar from '../components/Sidebar';
 import ProductCard from '../components/ProductCard';
+import { DishOrbitCarousel } from '@/components/ui/dish-orbit-carousel';
+import { SK_ORBIT_ITEMS } from '@/components/ui/dish-orbit-carousel-demo';
 import { 
   SlidersHorizontal, 
   PackageSearch, 
   X, 
-  ShoppingBag,
-  Sparkles,
-  ArrowDown,
-  Layers,
-  ShieldCheck,
-  Truck
+  ShoppingBag
 } from 'lucide-react';
 
 export default function ProductPage() {
   const { 
+    products,
     selectedCategory, 
     setSelectedCategory, 
     searchQuery, 
     setSearchQuery, 
-    setIsCartOpen 
+    setIsCartOpen,
+    addToCart,
+    showToast
   } = useCart();
 
   const [sortBy, setSortBy] = useState('featured');
@@ -56,93 +55,44 @@ export default function ProductPage() {
         if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0);
         return 0; // featured
       });
-  }, [selectedCategory, searchQuery, sortBy]);
+  }, [products, selectedCategory, searchQuery, sortBy]);
 
   return (
     <div className="product-page-root min-h-screen bg-stone-50/50 dark:bg-stone-950">
       {/* =========================================================================
-         1. LUXURY EDITORIAL PRODUCT STORE HERO
+         1. ORBIT LOOKBOOK HERO (PRODUCT STORE)
          ========================================================================= */}
-      <section className="cover-landing-hero">
-        <div className="cover-hero-container">
-          <div className="cover-hero-content">
-            <div className="cover-hero-tag">
-              <Sparkles size={14} className="text-amber-400" />
-              <span>OFFICIAL PRODUCT STORE • SHOES & APPAREL</span>
-            </div>
-
-            <h1 className="cover-hero-title">
-              THE COMPLETE <br />
-              <span className="cover-title-accent">STYLE ARCHIVE</span>
-            </h1>
-
-            <p className="cover-hero-subtitle">
-              Discover our unified collection pairing engineered Kestrel running sneakers with heavyweight organic cotton hoodies, tailored jackets, and street joggers.
-            </p>
-
-            <div className="cover-hero-actions">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategory('all');
-                  scrollToCatalog();
-                }}
-                className="cover-primary-btn"
-              >
-                <span>Browse All Products ({products.length})</span>
-                <ArrowDown size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategory('Shoes');
-                  scrollToCatalog();
-                }}
-                className="cover-secondary-btn"
-              >
-                <Layers size={16} />
-                <span>Footwear Lineup</span>
-              </button>
-            </div>
-
-            <div className="cover-hero-perks">
-              <div className="cover-perk-item">
-                <Sparkles size={18} className="perk-icon" />
-                <span>Mixed Shoes & Streetwear</span>
-              </div>
-              <div className="cover-perk-item">
-                <Truck size={18} className="perk-icon" />
-                <span>Free Express Shipping Over ₹999</span>
-              </div>
-              <div className="cover-perk-item">
-                <ShieldCheck size={18} className="perk-icon" />
-                <span>7-Day Fit Guarantee</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="cover-hero-visual">
-            <div className="cover-visual-card bg-gradient-to-br from-slate-800 to-slate-950 flex flex-col items-center justify-center p-6">
-              <div className="grid grid-cols-2 gap-3 w-full items-center justify-items-center mb-16">
-                <img
-                  src="/onyx.png"
-                  alt="Kestrel Vapor Pace 3 Onyx"
-                  className="w-full max-h-44 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.65)] hover:scale-105 transition-transform duration-500"
-                />
-                <img
-                  src="/hod.png"
-                  alt="Urban Motion Hoodie"
-                  className="w-full max-h-48 object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.65)] hover:scale-105 transition-transform duration-500"
-                />
-              </div>
-              <div className="cover-visual-glass-badge">
-                <span className="glass-badge-eyebrow">CURATED MIX • {filteredProducts.length} ITEMS</span>
-                <strong className="glass-badge-title">Kestrel Footwear & Organic Apparel</strong>
-                <span className="glass-badge-price">Sizes 8–11 & S–XXL Available</span>
-              </div>
-            </div>
-          </div>
-        </div>
+      <section className="border-b border-stone-200 dark:border-stone-800 bg-white dark:bg-slate-900">
+        <DishOrbitCarousel
+          dishes={SK_ORBIT_ITEMS}
+          height="clamp(570px, 78svh, 660px)"
+          tabLabels={{ overview: 'Overview', ingredients: 'Specs' }}
+          actionLabels={{ play: 'View in Catalog', order: 'Add to Bag' }}
+          onPlay={(item) => {
+            setSelectedCategory(item.category || 'all');
+            scrollToCatalog();
+          }}
+          onOrder={(item) => {
+            const matched = products.find((p) => p.id === item.productId);
+            const payload = matched ?? {
+              id: item.productId ?? 99,
+              name: `${item.title} ${item.subtitle}`,
+              price: item.price ?? 1999,
+              image: item.image,
+              category: item.category ?? 'Shoes',
+            };
+            addToCart(payload, item.size || 'M');
+            showToast(`Added "${payload.name}" to your bag!`, 'success');
+          }}
+          onSearch={(item) => {
+            setSelectedCategory(item.category || 'all');
+            scrollToCatalog();
+          }}
+          onMenu={() => {
+            setSelectedCategory('all');
+            scrollToCatalog();
+          }}
+        />
       </section>
 
       {/* =========================================================================

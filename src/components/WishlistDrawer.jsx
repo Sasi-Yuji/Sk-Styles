@@ -12,6 +12,7 @@ import {
 
 export default function WishlistDrawer() {
   const {
+    storeSettings,
     wishlist,
     toggleWishlist,
     addToCart,
@@ -54,7 +55,7 @@ export default function WishlistDrawer() {
                 </span>
               </div>
               <p className="text-xs text-stone-500 m-0">
-                SK STYLES • Your curated wardrobe picks ready to move to bag
+                {storeSettings.storeName} • Your curated wardrobe picks ready to move to bag
               </p>
             </div>
           </div>

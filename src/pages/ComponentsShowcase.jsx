@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { products } from '../data/productsData';
 import ProductCard from '../components/ProductCard';
+import { DishOrbitCarousel } from '@/components/ui/dish-orbit-carousel';
+import { SK_ORBIT_ITEMS } from '@/components/ui/dish-orbit-carousel-demo';
 import { 
-  ChevronLeft, 
-  ChevronRight, 
   Sparkles, 
   Check, 
   Layers,
@@ -17,52 +16,7 @@ import {
 } from 'lucide-react';
 
 export default function ComponentsShowcase() {
-  const { showToast, addToCart, setActiveTab, setSelectedCategory } = useCart();
-
-  // Lookbook slider state
-  const [carouselIndex, setCarouselIndex] = useState(0);
-  const carouselSlides = [
-    {
-      title: "Kestrel Vapor Pace 3 Capsule",
-      subtitle: "Carbon responsive kinetic plate in Onyx Black, Electric Cobalt & Cloud White.",
-      image: "/onyx.png",
-      tag: "FOOTWEAR DROP",
-      category: "Shoes",
-      priceLabel: "₹5,499"
-    },
-    {
-      title: "Streetwear Heavyweight Fleece",
-      subtitle: "420 GSM French Terry oversized hoodies & cargo joggers built for urban structure.",
-      image: "/hood.png",
-      tag: "AUTUMN / WINTER",
-      category: "Hoodie",
-      priceLabel: "From ₹1,699"
-    },
-    {
-      title: "Classic Outerwear Archive",
-      subtitle: "Rugged stone-washed black denim jackets finished with reinforced brass rivets.",
-      image: "/jack.png",
-      tag: "TRENDING ARCHIVE",
-      category: "Jacket",
-      priceLabel: "From ₹1,999"
-    },
-    {
-      title: "Urban Motion Street Runners",
-      subtitle: "Low-profile lightweight street silhouette engineered for 12-hour daily comfort.",
-      image: "/onyx-34.png",
-      tag: "STREET EDITION",
-      category: "Shoes",
-      priceLabel: "₹4,299"
-    },
-    {
-      title: "Organic Tailored Shirting",
-      subtitle: "Breathable long-staple combed cotton shirts tailored for effortless drape.",
-      image: "/shir.png",
-      tag: "SIGNATURE FIT",
-      category: "Shirt",
-      priceLabel: "From ₹999"
-    }
-  ];
+  const { products, showToast, addToCart, setActiveTab, setSelectedCategory } = useCart();
 
   // Curated Capsules (Apparel + Shoes pairings)
   const capsules = [
@@ -216,93 +170,57 @@ export default function ComponentsShowcase() {
       </section>
 
       {/* =========================================================================
-         2. SEASONAL RUNWAY LOOKBOOK SLIDER
+         2. SEASONAL ORBIT LOOKBOOK SHOWCASE (GSAP SCROLL ORBIT)
          ========================================================================= */}
-      <section className="max-w-7xl mx-auto px-6 pt-16">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <section id="curated-lookbook" className="pt-12">
+        <div className="max-w-7xl mx-auto px-6 mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-600 mb-2">
               <Sparkles size={12} />
-              <span>RUNWAY SPOTLIGHT</span>
+              <span>RUNWAY SPOTLIGHT • SCROLL OR CLICK</span>
             </span>
             <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              The Curated Lookbook
+              The Curated Orbit Lookbook
             </h2>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setCarouselIndex((p) => (p === 0 ? carouselSlides.length - 1 : p - 1))}
-              aria-label="Previous slide"
-              className="w-10 h-10 rounded-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex items-center justify-center hover:bg-slate-900 hover:text-white transition-colors shadow-sm"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setCarouselIndex((p) => (p === carouselSlides.length - 1 ? 0 : p + 1))}
-              aria-label="Next slide"
-              className="w-10 h-10 rounded-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex items-center justify-center hover:bg-slate-900 hover:text-white transition-colors shadow-sm"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
+          <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+            Scroll, swipe, or click any thumbnail below to orbit through featured drops.
+          </p>
         </div>
 
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-white border border-white/10 shadow-2xl">
-          <div className="grid grid-cols-1 md:grid-cols-12 items-center min-h-[360px] p-8 sm:p-12 gap-8">
-            <div className="md:col-span-6 space-y-4 z-10">
-              <span className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold tracking-widest uppercase bg-rose-600 text-white">
-                {carouselSlides[carouselIndex].tag}
-              </span>
-              <h3 className="text-3xl sm:text-4xl font-black leading-tight">
-                {carouselSlides[carouselIndex].title}
-              </h3>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-md">
-                {carouselSlides[carouselIndex].subtitle}
-              </p>
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory(carouselSlides[carouselIndex].category);
-                    setActiveTab('products');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-slate-900 font-extrabold text-xs uppercase tracking-wider hover:bg-amber-400 transition-colors"
-                >
-                  <span>Shop {carouselSlides[carouselIndex].category}</span>
-                  <ArrowRight size={14} />
-                </button>
-                <span className="text-sm font-bold text-amber-400">
-                  {carouselSlides[carouselIndex].priceLabel}
-                </span>
-              </div>
-            </div>
-
-            <div className="md:col-span-6 flex items-center justify-center">
-              <img
-                src={carouselSlides[carouselIndex].image}
-                alt={carouselSlides[carouselIndex].title}
-                className="max-h-72 object-contain drop-shadow-[0_24px_45px_rgba(0,0,0,0.75)] transition-transform duration-500 hover:scale-105"
-              />
-            </div>
-          </div>
-
-          {/* Slide Dots */}
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2">
-            {carouselSlides.map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                aria-label={`Slide ${idx + 1}`}
-                onClick={() => setCarouselIndex(idx)}
-                className={`h-2 rounded-full transition-all ${
-                  carouselIndex === idx ? 'w-7 bg-rose-500' : 'w-2 bg-white/30 hover:bg-white/60'
-                }`}
-              />
-            ))}
-          </div>
+        <div className="border-y border-stone-200 dark:border-stone-800 bg-white dark:bg-slate-900">
+          <DishOrbitCarousel
+            dishes={SK_ORBIT_ITEMS}
+            height="clamp(570px, 78svh, 660px)"
+            tabLabels={{ overview: 'Overview', ingredients: 'Specs' }}
+            actionLabels={{ play: 'Inspect Fit', order: 'Add to Bag' }}
+            onPlay={(item) => {
+              const mode = item.category === 'Shoes' ? 'footwear' : 'apparel';
+              setFitMode(mode);
+              setSelectedFit(mode === 'footwear' ? shoeSizes[1].label : apparelSizes[1].label);
+              document.getElementById('fit-studio')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            onOrder={(item) => {
+              const matched = products.find((p) => p.id === item.productId);
+              const payload = matched ?? {
+                id: item.productId ?? 99,
+                name: `${item.title} ${item.subtitle}`,
+                price: item.price ?? 1999,
+                image: item.image,
+                category: item.category ?? 'Shoes',
+              };
+              addToCart(payload, item.size || 'M');
+              showToast(`Added "${payload.name}" to your bag!`, 'success');
+            }}
+            onSearch={(item) => {
+              setSelectedCategory(item.category || 'All');
+              setActiveTab('products');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onMenu={() => {
+              document.getElementById('capsules-grid')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
         </div>
       </section>
 
@@ -422,7 +340,7 @@ export default function ComponentsShowcase() {
       {/* =========================================================================
          5. INTERACTIVE FIT & FABRIC SPECIFICATION STUDIO
          ========================================================================= */}
-      <section className="max-w-7xl mx-auto px-6 py-16 pb-20">
+      <section id="fit-studio" className="max-w-7xl mx-auto px-6 py-16 pb-20">
         <div className="rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-8 sm:p-10 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-5">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-stone-100 dark:bg-stone-800 text-slate-900 dark:text-white">
@@ -469,7 +387,7 @@ export default function ComponentsShowcase() {
           </div>
 
           <div className="lg:col-span-6 space-y-4">
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5">
               {activeFitData.map((item) => (
                 <button
                   key={item.label}
@@ -487,7 +405,7 @@ export default function ComponentsShowcase() {
               ))}
             </div>
 
-            <div className="p-5 rounded-2xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 grid grid-cols-3 gap-4 text-center">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 grid grid-cols-1 min-[400px]:grid-cols-3 gap-3 sm:gap-4 text-center">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
                   {fitMode === 'apparel' ? 'Chest' : 'Foot Length'}

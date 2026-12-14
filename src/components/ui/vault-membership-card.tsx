@@ -3,6 +3,8 @@ import { cn } from '@/lib/utils';
 import { Award, Check, Copy, RotateCw, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
 
 export type VaultMembershipCardProps = {
+  brandName?: string;
+  brandLogo?: string;
   memberName?: string;
   memberEmail?: string;
   memberId?: string;
@@ -18,6 +20,8 @@ export type VaultMembershipCardProps = {
  * Tactile 3D pointer-tilting membership card with dynamic specular sheen and click-to-flip back face.
  */
 export const VaultMembershipCard = ({
+  brandName = 'SK STYLES',
+  brandLogo = '/sk style.png',
   memberName = 'VIP MEMBER',
   memberEmail,
   memberId = 'SKV • 2026 • 8841',
@@ -149,8 +153,8 @@ export const VaultMembershipCard = ({
               <div className="relative z-10 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 sm:gap-2.5">
                   <img
-                    src="/sk style.png"
-                    alt="SK STYLES"
+                    src={brandLogo || '/sk style.png'}
+                    alt={brandName}
                     className={cn(
                       'w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white p-0.5 object-contain shadow-sm',
                       isTitanium ? 'border border-stone-200' : 'border border-white/20'
@@ -158,7 +162,7 @@ export const VaultMembershipCard = ({
                   />
                   <div>
                     <span className="font-black text-xs sm:text-sm tracking-wide block leading-none">
-                      SK STYLES<span className="text-rose-500">.</span>
+                      {brandName}<span className="text-rose-500">.</span>
                     </span>
                     <span
                       className={cn(

@@ -140,6 +140,7 @@ export type WaterCardProps = {
   /** live = animate; false = draw a still frame (for cards sitting in a stack) */
   live?: boolean
   width?: number
+  merchant?: string
   className?: string
   style?: React.CSSProperties
 }
@@ -169,7 +170,7 @@ const BrandEmblem = () => (
 )
 
 export const WaterCard = React.forwardRef<WaterCardHandle, WaterCardProps>(function WaterCard(
-  { theme, number, name, expiry, cvc, brand, flipped = false, level = 0.42, bubbles = false, success = false, interactive = true, live = true, width = 360, className, style },
+  { theme, number, name, expiry, cvc, brand, flipped = false, level = 0.42, bubbles = false, success = false, interactive = true, live = true, width = 360, merchant = "SK STYLES", className, style },
   ref,
 ) {
   const T = CARD_THEMES[theme]
@@ -358,7 +359,7 @@ export const WaterCard = React.forwardRef<WaterCardHandle, WaterCardProps>(funct
           </div>
           <div className="nc-ui">
             <div className="nc-top">
-              <span className="nc-logo"><span className="nc-cloud"><BrandEmblem /></span>SK STYLES<span style={{ color: theme === "sky" ? "#fde047" : "#e63946" }}>•</span></span>
+              <span className="nc-logo"><span className="nc-cloud"><BrandEmblem /></span>{merchant}<span style={{ color: theme === "sky" ? "#fde047" : "#e63946" }}>•</span></span>
               <span className="nc-cl"><Contactless /></span>
             </div>
             <span className="nc-chip"><Chip /></span>
@@ -1140,6 +1141,7 @@ export function LiquidCheckout({
             level={level}
             bubbles={phase === "processing"}
             success={phase === "success"}
+            merchant={merchant}
             width={Math.min(335, Math.max(230, width - 405))}
           />
         </div>
@@ -1173,6 +1175,7 @@ export function LiquidCheckout({
                   success={front && phase === "success"}
                   live={front}
                   interactive={front}
+                  merchant={merchant}
                   width={cw}
                 />
               </button>

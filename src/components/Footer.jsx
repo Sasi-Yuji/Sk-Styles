@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 export default function Footer() {
-  const { setActiveTab, showToast } = useCart();
+  const { storeSettings, isAdmin, setActiveTab, showToast } = useCart();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -80,8 +80,8 @@ export default function Footer() {
         {/* Brand & Newsletter Column */}
         <div className="footer-brand-info">
           <div className="footer-logo-row">
-            <img src="/sk style.png" alt="SK STYLES" />
-            <span>SK STYLES</span>
+            <img src={storeSettings.logo || '/sk style.png'} alt={storeSettings.storeName} />
+            <span>{storeSettings.storeName}</span>
           </div>
           <p className="footer-bio">
             Crafting The Unconventional Fashion Statements. A stellar collection of sophisticated and contemporary pieces of apparel for modern men.
@@ -121,7 +121,11 @@ export default function Footer() {
             <li><button onClick={() => setActiveTab('about')}>About Us</button></li>
             <li><button onClick={() => setActiveTab('offers')}>Trending Offers</button></li>
             <li><button onClick={() => setActiveTab('collections')}>Collections & Lookbook</button></li>
+            <li><button onClick={() => setActiveTab('contact')}>Contact Us</button></li>
             <li><button onClick={() => setActiveTab('login')}>My Account</button></li>
+            {isAdmin && (
+              <li><button onClick={() => setActiveTab('admin')}>Admin Studio</button></li>
+            )}
           </ul>
         </div>
 
@@ -143,11 +147,11 @@ export default function Footer() {
           <h4>Contact & Support</h4>
           <div className="contact-pill-item">
             <Mail size={16} />
-            <span>support@skstyles.com</span>
+            <span>{storeSettings.supportEmail}</span>
           </div>
           <div className="contact-pill-item">
             <Phone size={16} />
-            <span>+91 98765 43210</span>
+            <span>{storeSettings.supportPhone}</span>
           </div>
           <div className="contact-pill-item">
             <Clock size={16} />
@@ -158,7 +162,7 @@ export default function Footer() {
 
       {/* Bottom Bar: Copyright & Payment Badges */}
       <div className="footer-bottom-bar">
-        <p>&copy; {new Date().getFullYear()} <strong>SK STYLES Group</strong>. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} <strong>{storeSettings.storeName} Group</strong>. All rights reserved.</p>
 
         <div className="payments-badge-row">
           <span className="payment-tag">VISA</span>

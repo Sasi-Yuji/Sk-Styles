@@ -1,11 +1,10 @@
 import React from 'react';
 import { useCart } from '../context/CartContext';
 import { categories } from '../data/categoriesData';
-import { products } from '../data/productsData';
 import { Filter } from 'lucide-react';
 
 export default function Sidebar() {
-  const { selectedCategory, setSelectedCategory, setSearchQuery } = useCart();
+  const { products, selectedCategory, setSelectedCategory } = useCart();
 
   const handleCategorySelect = (categoryId) => {
     setSelectedCategory(categoryId);

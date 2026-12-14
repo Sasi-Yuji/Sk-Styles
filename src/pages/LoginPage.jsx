@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { useCart } from '../context/CartContext';
+import { useCart, ADMIN_CREDENTIALS } from '../context/CartContext';
 import { VaultMembershipCard } from '@/components/ui/vault-membership-card';
+import { PaperPlane } from '@/components/ui/paper-plane';
+import { sendSupportEmail } from '@/lib/sendSupportEmail';
 import { 
   Lock, 
   Mail, 
   User, 
-  Send, 
-  RotateCcw, 
-  CheckCircle, 
   ArrowLeft, 
   ArrowRight,
   Eye, 
@@ -16,11 +15,12 @@ import {
   Award,
   ShieldCheck,
   LogOut,
-  Package
+  Package,
+  SlidersHorizontal
 } from 'lucide-react';
 
 export default function LoginPage() {
-  const { user, login, logout, orders, setActiveTab, showToast } = useCart();
+  const { storeSettings, user, isAdmin, login, loginAdmin, logout, orders, setActiveTab, showToast } = useCart();
   const [activeMode, setActiveMode] = useState('login'); // 'login' | 'signup' | 'contact'
   
   // Login / Signup State
@@ -29,14 +29,6 @@ export default function LoginPage() {
   const [name, setName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-
-  // Contact Form State
-  const [contactData, setContactData] = useState({
-    fullName: '',
-    contactEmail: '',
-    message: ''
-  });
-  const [contactSubmitted, setContactSubmitted] = useState(false);
 
   // Forgot Password modal
   const [showForgotModal, setShowForgotModal] = useState(false);
@@ -102,24 +94,25 @@ export default function LoginPage() {
       return;
     }
 
-    setErrorMessage('');
-    login(cleanEmail);
-    setActiveTab('home');
-  };
-
-  const handleContactSubmit = (e) => {
-    e.preventDefault();
-    if (!contactData.fullName || !contactData.contactEmail || !contactData.message) {
-      showToast('Please fill out all contact fields.', 'warning');
+    if (activeMode === 'login' && cleanEmail.toLowerCase() === ADMIN_CREDENTIALS.email) {
+      const res = loginAdmin(cleanEmail, password);
+      if (!res.ok) {
+        setErrorMessage(res.error || 'Invalid admin password.');
+        return;
+      }
+      setErrorMessage('');
+      setActiveTab('admin');
       return;
     }
-    setContactSubmitted(true);
-    showToast('Your message has been sent to SK STYLES support!', 'success');
-  };
 
-  const handleContactReset = () => {
-    setContactData({ fullName: '', contactEmail: '', message: '' });
-    setContactSubmitted(false);
+    if (activeMode === 'signup' && cleanEmail.toLowerCase() === ADMIN_CREDENTIALS.email) {
+      setErrorMessage('This email is reserved. Please use Sign In.');
+      return;
+    }
+
+    setErrorMessage('');
+    login(cleanEmail, activeMode === 'signup' ? name : undefined);
+    setActiveTab('home');
   };
 
   const handleForgotSubmit = (e) => {
@@ -155,9 +148,18 @@ export default function LoginPage() {
                 <Sparkles size={12} className="text-amber-400" />
                 <span>COLLECTION 2026 • VIP CLIENT PORTAL</span>
               </span>
-              <span className="text-xs text-stone-500 font-medium hidden sm:inline">
-                Streetwear &amp; Engineered Footwear
-              </span>
+              <button
+                type="button"
+                onClick={() => setActiveTab('home')}
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-stone-200 text-[10px] font-bold text-stone-600 shadow-sm hover:border-stone-400"
+              >
+                <img
+                  src={storeSettings.logo || '/sk style.png'}
+                  alt={storeSettings.storeName}
+                  className="w-4 h-4 rounded object-contain"
+                />
+                <span>{storeSettings.storeName}</span>
+              </button>
             </div>
 
             <button
@@ -282,20 +284,28 @@ export default function LoginPage() {
                  ===================================================================== */
               <div className="text-center space-y-5">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-widest uppercase bg-stone-900 text-white mb-2 shadow-sm">
-                    <Sparkles size={12} className="text-amber-400" />
-                    <span>SK STYLES VIP MEMBER</span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-widest uppercase mb-2 shadow-sm ${
+                      isAdmin ? 'bg-rose-600 text-white' : 'bg-stone-900 text-white'
+                    }`}
+                  >
+                    {isAdmin ? <SlidersHorizontal size={12} /> : <Sparkles size={12} className="text-amber-400" />}
+                    <span>{isAdmin ? `${storeSettings.storeName} ADMIN` : `${storeSettings.storeName} VIP MEMBER`}</span>
                   </span>
                   <h2 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
                     Welcome back, {user.name}
                   </h2>
                   <p className="text-xs sm:text-sm text-stone-500 mt-1">
-                    Move cursor to tilt or click card to flip for your vault code.
+                    {isAdmin
+                      ? 'You are signed in with Store Admin permissions.'
+                      : 'Move cursor to tilt or click card to flip for your vault code.'}
                   </p>
                 </div>
 
                 <VaultMembershipCard
                   variant="titanium"
+                  brandName={storeSettings.storeName}
+                  brandLogo={storeSettings.logo}
                   memberName={user.name}
                   memberEmail={user.email}
                   onCopyCode={(code) =>
@@ -344,6 +354,16 @@ export default function LoginPage() {
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('admin')}
+                      className="flex-1 py-3.5 px-5 rounded-full bg-rose-600 hover:bg-stone-900 text-white text-sm font-extrabold transition-colors inline-flex items-center justify-center gap-2 shadow-md"
+                    >
+                      <SlidersHorizontal size={16} />
+                      <span>Open Admin Studio</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setActiveTab('home')}
@@ -403,7 +423,7 @@ export default function LoginPage() {
                       </h1>
                       <p className="text-xs sm:text-sm text-stone-500 mt-1">
                         {activeMode === 'login'
-                          ? 'Enter your credentials to access your SK STYLES profile.'
+                          ? `Enter your credentials to access your ${storeSettings.storeName} profile.`
                           : 'Join the club for priority drops and ₹500 referral rewards.'}
                       </p>
                     </div>
@@ -496,15 +516,19 @@ export default function LoginPage() {
                         type="submit"
                         className="w-full py-3.5 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-extrabold text-sm shadow-lg shadow-stone-900/15 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2 mt-2"
                       >
-                        <span>{activeMode === 'login' ? 'Sign In to SK STYLES' : 'Create Account'}</span>
+                        <span>
+                          {activeMode === 'login'
+                            ? `Sign In to ${storeSettings.storeName}`
+                            : 'Create Account'}
+                        </span>
                         <ArrowRight size={16} />
                       </button>
                     </form>
                   </div>
                 ) : (
-                  /* Contact Support View */
+                  /* Contact Support View (3D Folding Paper Plane Letter) */
                   <div>
-                    <div className="mb-6">
+                    <div className="mb-4">
                       <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">
                         CONCIERGE DESK
                       </span>
@@ -512,75 +536,33 @@ export default function LoginPage() {
                         Contact Support
                       </h1>
                       <p className="text-xs sm:text-sm text-stone-500 mt-1">
-                        Questions about sizing, orders, or custom styling? Reach our team directly.
+                        Write a quick note below — hit <strong>Fold &amp; send</strong> to dispatch it straight to our concierge team.
                       </p>
                     </div>
 
-                    {!contactSubmitted ? (
-                      <form onSubmit={handleContactSubmit} className="space-y-4">
-                        <div className="relative flex items-center">
-                          <User size={16} className="absolute left-3.5 text-stone-400 pointer-events-none" />
-                          <input
-                            type="text"
-                            placeholder="Full Name"
-                            value={contactData.fullName}
-                            onChange={(e) => setContactData({ ...contactData, fullName: e.target.value })}
-                            className="w-full pl-10 pr-4 py-3 rounded-xl bg-stone-50 border border-stone-200 text-sm text-stone-900 outline-none focus:bg-white focus:border-stone-900 transition-all"
-                          />
-                        </div>
-
-                        <div className="relative flex items-center">
-                          <Mail size={16} className="absolute left-3.5 text-stone-400 pointer-events-none" />
-                          <input
-                            type="email"
-                            placeholder="Email Address"
-                            value={contactData.contactEmail}
-                            onChange={(e) => setContactData({ ...contactData, contactEmail: e.target.value })}
-                            className="w-full pl-10 pr-4 py-3 rounded-xl bg-stone-50 border border-stone-200 text-sm text-stone-900 outline-none focus:bg-white focus:border-stone-900 transition-all"
-                          />
-                        </div>
-
-                        <textarea
-                          placeholder="How can we help you?"
-                          rows={4}
-                          value={contactData.message}
-                          onChange={(e) => setContactData({ ...contactData, message: e.target.value })}
-                          className="w-full p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-stone-900 outline-none focus:bg-white focus:border-stone-900 transition-all resize-y"
-                        />
-
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={handleContactReset}
-                            className="py-3 px-4 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-colors inline-flex items-center gap-1.5"
-                          >
-                            <RotateCcw size={14} /> Reset
-                          </button>
-                          <button
-                            type="submit"
-                            className="flex-1 py-3 px-5 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold transition-colors inline-flex items-center justify-center gap-2 shadow-md"
-                          >
-                            <Send size={15} /> Send Message
-                          </button>
-                        </div>
-                      </form>
-                    ) : (
-                      <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-3">
-                        <CheckCircle size={40} className="text-emerald-600 mx-auto" />
-                        <h3 className="text-lg font-extrabold text-stone-900">Message Received!</h3>
-                        <p className="text-xs text-stone-600 leading-relaxed">
-                          Thanks, <strong>{contactData.fullName}</strong>. Our support team will reply to{' '}
-                          <strong>{contactData.contactEmail}</strong> within 24 hours.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={handleContactReset}
-                          className="px-4 py-2 rounded-full bg-white border border-stone-200 text-xs font-bold text-stone-800 hover:bg-stone-50"
-                        >
-                          Send Another Message
-                        </button>
-                      </div>
-                    )}
+                    <PaperPlane
+                      to={storeSettings.storeName || 'SK STYLES'}
+                      accent="#e63946"
+                      watermark={false}
+                      sentTitle="Your letter is in the air"
+                      placeholder="Questions about sizing, orders, restocks, or custom styling?"
+                      className="[&_.pp-slot]:max-w-[390px]"
+                      onSubmit={async (data) => {
+                        try {
+                          await sendSupportEmail(
+                            data,
+                            storeSettings.supportEmail,
+                            storeSettings.storeName
+                          );
+                          showToast(`Message sent to ${storeSettings.supportEmail}!`, 'success');
+                        } catch {
+                          showToast(
+                            `Unable to reach mail service — email ${storeSettings.supportEmail} directly.`,
+                            'warning'
+                          );
+                        }
+                      }}
+                    />
                   </div>
                 )}
 

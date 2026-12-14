@@ -48,21 +48,27 @@ export default function SneakerProductHeroDemo({
   onAddToCart,
   onLikeChange,
   height = "min(90svh, 860px)",
-  className = ""
+  className = "",
+  eyebrow = "SK Performance Footwear • 2026 Drop",
+  title = "Kestrel Vapor Pace 3",
+  description = "The Vapor Pace 3 pairs a springy foam core with a featherweight knit, so it gives back on race day and still feels kind on an easy Tuesday jog.",
 }: {
   onAddToCart?: (info: { variant: SneakerVariant; size: string; price: number }) => void
   onLikeChange?: (liked: boolean) => void
   height?: number | string
   className?: string
+  eyebrow?: string
+  title?: string
+  description?: string
 }) {
   return (
     <div className={`w-full ${className}`}>
       <SneakerProductHero
         variants={VARIANTS}
         defaultVariant={1}
-        eyebrow="SK Performance Footwear • 2026 Drop"
-        title="Kestrel Vapor Pace 3"
-        description="The Vapor Pace 3 pairs a springy foam core with a featherweight knit, so it gives back on race day and still feels kind on an easy Tuesday jog."
+        eyebrow={eyebrow}
+        title={title}
+        description={description}
         price={5499}
         currency="₹"
         rating={4.8}

@@ -1,9 +1,7 @@
 import React, { useRef } from 'react';
 import { useCart } from '../context/CartContext';
-import { products } from '../data/productsData';
 import ClothingRailHero from '@/components/ui/product-rail-gallery';
 import SneakerProductHeroDemo from '@/components/ui/sneaker-demo';
-import { RAIL_DEMO_ITEMS } from '@/components/ui/demo';
 import { 
   ArrowDown, 
   Sparkles, 
@@ -14,6 +12,9 @@ import {
 
 export default function StorePage() {
   const { 
+    storeSettings,
+    products,
+    railItems,
     setSelectedCategory, 
     setActiveTab,
     addToCart,
@@ -50,7 +51,7 @@ export default function StorePage() {
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-stone-900 text-white dark:bg-white dark:text-stone-900 shadow-sm">
               <Sparkles size={12} className="text-amber-400" />
-              <span>COLLECTION 2026 • DRESS & FOOTWEAR COMBO</span>
+              <span>{storeSettings.heroBadge}</span>
             </span>
             <span className="text-xs text-stone-500 font-medium hidden sm:inline">
               Pair Engineered Footwear with Architectural Heavyweight Streetwear
@@ -81,6 +82,9 @@ export default function StorePage() {
         <div className="relative">
           <SneakerProductHeroDemo
             height="min(86svh, 820px)"
+            eyebrow={storeSettings.heroEyebrow}
+            title={storeSettings.heroTitle}
+            description={storeSettings.heroDescription}
             onAddToCart={(info) => {
               addToCart({
                 id: 999,
@@ -205,7 +209,7 @@ export default function StorePage() {
 
           <div className="rail-stage-box">
             <ClothingRailHero
-              items={RAIL_DEMO_ITEMS}
+              items={railItems}
               hanger="wood"
               autoplay={true}
               action={
@@ -221,7 +225,8 @@ export default function StorePage() {
                   <button
                     type="button"
                     onClick={() => {
-                      const first = RAIL_DEMO_ITEMS[0];
+                      const first = railItems[0] || products[0];
+                      if (!first) return;
                       addToCart({
                         id: 1,
                         name: first.name,
@@ -246,7 +251,7 @@ export default function StorePage() {
       {/* =========================================================================
          3. EDITORIAL ARCHIVE & MIXED CATALOG SHOWCASE
          ========================================================================= */}
-      <section className="max-w-[1440px] mx-auto px-6 py-10 pb-6">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 sm:py-10 pb-6">
         <div className="relative overflow-hidden rounded-3xl bg-slate-950 text-white border border-white/10 shadow-2xl p-8 sm:p-12 lg:p-14">
           <div
             className="absolute inset-0 pointer-events-none opacity-65"
@@ -321,7 +326,7 @@ export default function StorePage() {
             </div>
 
             {/* Right 2x2 Visual Product Grid */}
-            <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+            <div className="lg:col-span-6 grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 sm:gap-4">
               {[
                 {
                   title: 'Kestrel Vapor Onyx',

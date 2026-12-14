@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 
 export default function AboutPage() {
-  const { setActiveTab, showToast } = useCart();
+  const { storeSettings, setActiveTab, showToast } = useCart();
   const [copied, setCopied] = useState(false);
 
   const referralCode = "SKSTYLE100";
@@ -273,15 +273,15 @@ export default function AboutPage() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <img
-                  src="/sk style.png"
-                  alt="SK STYLES"
+                  src={storeSettings.logo || '/sk style.png'}
+                  alt={storeSettings.storeName}
                   className="w-14 h-14 rounded-2xl bg-white p-1.5 object-contain shadow-md"
                 />
                 <div>
                   <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-amber-400">
                     PRIORITY ACCESS CLUB
                   </span>
-                  <h3 className="text-2xl font-black mt-0.5">SK STYLES VIP Member</h3>
+                  <h3 className="text-2xl font-black mt-0.5">{storeSettings.storeName} VIP Member</h3>
                 </div>
               </div>
               <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">

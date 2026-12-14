@@ -16,6 +16,7 @@ import {
 
 export default function CartWidget() {
   const {
+    storeSettings,
     cart,
     updateQty,
     removeFromCart,
@@ -69,7 +70,8 @@ export default function CartWidget() {
                 </span>
               </div>
               <p className="text-xs text-stone-500 m-0">
-                SK STYLES • Complimentary express shipping on orders over ₹999
+                {storeSettings.storeName} • Complimentary express shipping on orders over ₹
+                {Number(storeSettings.freeShippingThreshold || 999).toLocaleString('en-IN')}
               </p>
             </div>
           </div>
@@ -107,7 +109,7 @@ export default function CartWidget() {
             <div>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-stone-900 text-white mb-3">
                 <Sparkles size={11} className="text-amber-400" />
-                <span>SK STYLES BAG</span>
+                <span>{storeSettings.storeName} BAG</span>
               </span>
               <h3 className="text-2xl font-black text-stone-900 tracking-tight">
                 Your Shopping Bag is Empty
@@ -171,7 +173,7 @@ export default function CartWidget() {
                   </div>
 
                   {/* Stepper, Line Total & Remove */}
-                  <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100">
+                  <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-6 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100">
                     <div className="inline-flex items-center rounded-full bg-stone-100 border border-stone-200 p-1 gap-1">
                       <button
                         type="button"

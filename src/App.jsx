@@ -10,6 +10,8 @@ const AboutPage = lazy(() => import('./pages/AboutPage'));
 const OffersPage = lazy(() => import('./pages/OffersPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const ComponentsShowcase = lazy(() => import('./pages/ComponentsShowcase'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 const CartWidget = lazy(() => import('./components/CartWidget'));
 const WishlistDrawer = lazy(() => import('./components/WishlistDrawer'));
 const CheckoutModal = lazy(() => import('./components/CheckoutModal'));
@@ -62,10 +64,12 @@ function MainContent() {
           {activeTab === 'about' && <AboutPage />}
           {activeTab === 'offers' && <OffersPage />}
           {activeTab === 'login' && <LoginPage />}
+          {activeTab === 'admin' && <AdminPage />}
           {(activeTab === 'showcase' || activeTab === 'collections') && <ComponentsShowcase />}
+          {activeTab === 'contact' && <ContactPage />}
         </Suspense>
       </div>
-      {activeTab !== 'login' && <Footer />}
+      {activeTab !== 'login' && activeTab !== 'admin' && <Footer />}
       <Toast />
       <Suspense fallback={null}>
         {isWishlistOpen && <WishlistDrawer />}

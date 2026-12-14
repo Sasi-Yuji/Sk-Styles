@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { LiquidCheckout } from '@/components/ui/liquid-glass-checkout';
+import DepotOrderButton from '@/components/ui/depot-order-button';
 import {
   X,
   CheckCircle2,
+  AlertCircle,
   CreditCard,
   DollarSign,
   Smartphone,
@@ -18,6 +20,7 @@ import {
 
 export default function CheckoutModal({ onClose }) {
   const {
+    storeSettings,
     cart,
     grandTotal,
     subtotal,
@@ -49,18 +52,41 @@ export default function CheckoutModal({ onClose }) {
 
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderId, setOrderId] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [paidSummary, setPaidSummary] = useState({ total: grandTotal, count: cart.length });
+  const [formError, setFormError] = useState('');
+  const [showMissingFields, setShowMissingFields] = useState(false);
+  const orderTimerRef = useRef(null);
+  const shippingRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (orderTimerRef.current) window.clearTimeout(orderTimerRef.current);
+    };
+  }, []);
 
   const handleChange = (e) => {
+    if (formError) setFormError('');
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const validateShipping = () => {
-    if (!formData.name || !formData.email || !formData.address || !formData.city || !formData.phone) {
-      showToast('Please fill in all required shipping fields.', 'warning');
+    const missing = [];
+    if (!formData.name.trim()) missing.push('Full Name');
+    if (!formData.email.trim()) missing.push('Email');
+    if (!formData.address.trim()) missing.push('Street Address');
+    if (!formData.city.trim()) missing.push('City');
+    if (!formData.zip.trim()) missing.push('Postal Code');
+    if (!formData.phone.trim()) missing.push('Phone Number');
+    if (missing.length > 0) {
+      setShowMissingFields(true);
+      const msg = `Please enter ${missing.join(', ')} in Shipping Address on the left.`;
+      setFormError(msg);
+      showToast(msg, 'warning');
+      shippingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       return false;
     }
+    setShowMissingFields(false);
+    setFormError('');
     return true;
   };
 
@@ -83,7 +109,6 @@ export default function CheckoutModal({ onClose }) {
     });
     setOrderId(generatedId);
     setIsSuccess(true);
-    setIsSubmitting(false);
     clearCart();
     showToast('Order placed successfully! 🎉', 'success');
   };
@@ -93,23 +118,16 @@ export default function CheckoutModal({ onClose }) {
       throw new Error('Please fill in your shipping address first.');
     }
     await new Promise((resolve) => setTimeout(resolve, 600));
-    setTimeout(() => {
+    orderTimerRef.current = window.setTimeout(() => {
       completeOrder();
     }, 1150);
   };
 
-  const handleAlternativeSubmit = (e) => {
-    e.preventDefault();
-    if (!validateShipping()) return;
-    if (formData.paymentMethod === 'upi' && !formData.upiId.trim()) {
-      showToast('Please enter your UPI ID (e.g. name@okaxis).', 'warning');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setTimeout(() => {
+  const scheduleCompleteOrder = () => {
+    if (orderTimerRef.current) window.clearTimeout(orderTimerRef.current);
+    orderTimerRef.current = window.setTimeout(() => {
       completeOrder();
-    }, 650);
+    }, 900);
   };
 
   const handleBackToBag = () => {
@@ -129,8 +147,8 @@ export default function CheckoutModal({ onClose }) {
         <div className="w-full px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img
-              src="/sk style.png"
-              alt="SK STYLES"
+              src={storeSettings.logo || '/sk style.png'}
+              alt={storeSettings.storeName}
               className="w-9 h-9 rounded-xl bg-white p-1 border border-stone-200 object-contain shadow-sm"
             />
             <div>
@@ -144,7 +162,7 @@ export default function CheckoutModal({ onClose }) {
                 </span>
               </div>
               <p className="text-[11px] text-stone-500 m-0">
-                Complete your order with SK STYLES for express dispatch
+                Complete your order with {storeSettings.storeName} for express dispatch
               </p>
             </div>
           </div>
@@ -179,7 +197,12 @@ export default function CheckoutModal({ onClose }) {
             {/* Left Column (5 cols): Shipping Address + Bag Items Summary Together */}
             <div className="lg:col-span-5 flex flex-col gap-4 justify-between">
               {/* 1. Compact Shipping Address */}
-              <section className="rounded-2xl sm:rounded-3xl bg-white border border-stone-200/90 p-4 sm:p-5 shadow-sm">
+              <section
+                ref={shippingRef}
+                className={`rounded-2xl sm:rounded-3xl bg-white border p-4 sm:p-5 shadow-sm transition-colors ${
+                  showMissingFields ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-stone-200/90'
+                }`}
+              >
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <span className="w-6 h-6 rounded-full bg-stone-900 text-white text-[11px] font-black flex items-center justify-center">
@@ -280,7 +303,7 @@ export default function CheckoutModal({ onClose }) {
                       required
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="e.g. +91 98765 43210"
+                      placeholder="e.g. +91 95667 26011"
                       className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm text-stone-900 outline-none focus:bg-white focus:border-stone-900 transition-all"
                     />
                   </div>
@@ -480,7 +503,7 @@ export default function CheckoutModal({ onClose }) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-stone-900 text-white shadow-sm">
                       <Sparkles size={11} className="text-amber-400" />
-                      <span>SK STYLES LIQUID CHECKOUT</span>
+                      <span>{storeSettings.storeName} LIQUID CHECKOUT</span>
                     </span>
                     <span className="text-xs text-stone-600 font-medium">
                       Tilt card with cursor · Flips automatically on CVC
@@ -492,7 +515,7 @@ export default function CheckoutModal({ onClose }) {
                       amount={grandTotal}
                       currency="INR"
                       locale="en-IN"
-                      merchant="SK STYLES"
+                      merchant={storeSettings.storeName}
                       tone="light"
                       resetAfter={0}
                       cards={[
@@ -536,7 +559,7 @@ export default function CheckoutModal({ onClose }) {
                 </div>
               ) : formData.paymentMethod === 'upi' ? (
                 <form
-                  onSubmit={handleAlternativeSubmit}
+                  onSubmit={(e) => e.preventDefault()}
                   className="flex-1 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-stone-200/75 via-stone-100 to-rose-50/40 border border-stone-200/90 p-5 sm:p-7 shadow-inner grid grid-cols-1 md:grid-cols-12 gap-6 items-center"
                 >
                   {/* Left Visual UPI QR & Apps Card */}
@@ -630,18 +653,32 @@ export default function CheckoutModal({ onClose }) {
                       </strong>
                     </div>
 
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full py-3 px-5 rounded-full bg-rose-600 hover:bg-stone-900 text-white font-extrabold text-sm shadow-md shadow-rose-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                    >
-                      <span>
-                        {isSubmitting
-                          ? 'Processing Order...'
-                          : `Confirm & Pay ₹${grandTotal.toLocaleString('en-IN')}`}
-                      </span>
-                      {!isSubmitting && <ArrowRight size={16} />}
-                    </button>
+                    {formError && (
+                      <div className="flex items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700">
+                        <AlertCircle size={14} className="shrink-0 mt-0.5 text-rose-600" />
+                        <span>{formError}</span>
+                      </div>
+                    )}
+
+                    <DepotOrderButton
+                      key="depot-upi"
+                      className="!max-w-full"
+                      brandMark="SK HUB"
+                      label={`Confirm & Pay ₹${grandTotal.toLocaleString('en-IN')}`}
+                      doneLabel="Order Placed"
+                      doneMessage={`Order placed via UPI for ₹${grandTotal.toLocaleString('en-IN')}.`}
+                      onOrder={() => {
+                        if (!validateShipping()) return false;
+                        if (!formData.upiId.trim()) {
+                          const msg = 'Please enter your UPI ID (e.g. name@okaxis) or tap an app above.';
+                          setFormError(msg);
+                          showToast(msg, 'warning');
+                          return false;
+                        }
+                        return true;
+                      }}
+                      onComplete={scheduleCompleteOrder}
+                    />
 
                     <div className="flex items-center justify-center gap-1.5 text-[11px] text-stone-500 font-medium">
                       <ShieldCheck size={13} className="text-emerald-600" />
@@ -651,7 +688,7 @@ export default function CheckoutModal({ onClose }) {
                 </form>
               ) : (
                 <form
-                  onSubmit={handleAlternativeSubmit}
+                  onSubmit={(e) => e.preventDefault()}
                   className="flex-1 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-stone-200/75 via-stone-100 to-rose-50/40 border border-stone-200/90 p-5 sm:p-7 shadow-inner grid grid-cols-1 md:grid-cols-12 gap-6 items-center"
                 >
                   {/* Left COD Doorstep Assurance Card */}
@@ -717,18 +754,23 @@ export default function CheckoutModal({ onClose }) {
                       </div>
                     </div>
 
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full py-3 px-5 rounded-full bg-rose-600 hover:bg-stone-900 text-white font-extrabold text-sm shadow-md shadow-rose-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                    >
-                      <span>
-                        {isSubmitting
-                          ? 'Processing Order...'
-                          : `Confirm Order · ₹${grandTotal.toLocaleString('en-IN')}`}
-                      </span>
-                      {!isSubmitting && <ArrowRight size={16} />}
-                    </button>
+                    {formError && (
+                      <div className="flex items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700">
+                        <AlertCircle size={14} className="shrink-0 mt-0.5 text-rose-600" />
+                        <span>{formError}</span>
+                      </div>
+                    )}
+
+                    <DepotOrderButton
+                      key="depot-cod"
+                      className="!max-w-full"
+                      brandMark="SK HUB"
+                      label={`Order Now · ₹${grandTotal.toLocaleString('en-IN')}`}
+                      doneLabel="Order Placed"
+                      doneMessage={`Order placed via Cash on Delivery for ₹${grandTotal.toLocaleString('en-IN')}.`}
+                      onOrder={() => validateShipping()}
+                      onComplete={scheduleCompleteOrder}
+                    />
 
                     <div className="flex items-center justify-center gap-1.5 text-[11px] text-stone-500 font-medium">
                       <ShieldCheck size={13} className="text-emerald-600" />

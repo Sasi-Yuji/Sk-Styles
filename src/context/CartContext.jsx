@@ -1,4 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { products as defaultProducts } from '../data/productsData';
+import { defaultRailItems } from '../data/railData';
+import { trendingOffers as defaultOffers } from '../data/faqData';
 
 const CartContext = createContext();
 
@@ -8,49 +11,84 @@ const PROMO_RULES = {
   SKWELCOME10: { code: 'SKWELCOME10', type: 'percent', value: 10, minSubtotal: 0, label: '10% Welcome Offer' },
 };
 
+export const DEFAULT_STORE_SETTINGS = {
+  storeName: 'SK STYLES',
+  tagline: "Men's Apparel",
+  logo: '/sk style.png',
+  supportEmail: 'kumarsasi9081@gmail.com',
+  supportPhone: '+91 95667 26011',
+  freeShippingThreshold: 999,
+  shippingFee: 99,
+  heroBadge: 'COLLECTION 2026 • DRESS & FOOTWEAR COMBO',
+  heroEyebrow: 'SK Performance Footwear • 2026 Drop',
+  heroTitle: 'Kestrel Vapor Pace 3',
+  heroDescription:
+    'The Vapor Pace 3 pairs a springy foam core with a featherweight knit, so it gives back on race day and still feels kind on an easy Tuesday jog.',
+};
+
+export const ADMIN_CREDENTIALS = {
+  email: 'admin@skstyles.com',
+  password: 'admin123',
+};
+
 export const FREE_SHIPPING_THRESHOLD = 999;
 export const STANDARD_SHIPPING_FEE = 99;
 
+function loadStoredJson(key, fallback) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function CartProvider({ children }) {
-  // Cart state persisted in localStorage
-  const [cart, setCart] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sk_cart');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
+  // Storefront CMS Settings (Name, Logo, Hero, Shipping)
+  const [storeSettings, setStoreSettings] = useState(() => {
+    const stored = loadStoredJson('sk_store_settings', {});
+    const migratedPhone =
+      stored.supportPhone === '+91 98765 43210'
+        ? '+91 95667 26011'
+        : stored.supportPhone;
+    const migratedEmail =
+      stored.supportEmail === 'support@skstyles.com'
+        ? 'kumarsasi9081@gmail.com'
+        : stored.supportEmail;
+    return {
+      ...DEFAULT_STORE_SETTINGS,
+      ...stored,
+      ...(migratedPhone ? { supportPhone: migratedPhone } : {}),
+      ...(migratedEmail ? { supportEmail: migratedEmail } : {}),
+    };
   });
+
+  // Dynamic Products Catalog (Dresses, Apparel & Shoes)
+  const [products, setProducts] = useState(() =>
+    loadStoredJson('sk_products', defaultProducts)
+  );
+
+  // Dynamic 3D Hanger Rail Items
+  const [railItems, setRailItems] = useState(() =>
+    loadStoredJson('sk_rail_items', defaultRailItems)
+  );
+
+  // Dynamic Flash Offers
+  const [offers, setOffers] = useState(() =>
+    loadStoredJson('sk_offers', defaultOffers)
+  );
+
+  // Cart state persisted in localStorage
+  const [cart, setCart] = useState(() => loadStoredJson('sk_cart', []));
 
   // Wishlist state
-  const [wishlist, setWishlist] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sk_wishlist');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [wishlist, setWishlist] = useState(() => loadStoredJson('sk_wishlist', []));
 
   // User auth state
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sk_user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState(() => loadStoredJson('sk_user', null));
 
   // Order history state persisted in localStorage
-  const [orders, setOrders] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sk_orders');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [orders, setOrders] = useState(() => loadStoredJson('sk_orders', []));
 
   // Applied promo code state
   const [appliedPromo, setAppliedPromo] = useState(() => {
@@ -77,6 +115,39 @@ export function CartProvider({ children }) {
 
   // Toast notification system
   const [toasts, setToasts] = useState([]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sk_store_settings', JSON.stringify(storeSettings));
+    } catch {
+      // Ignore quota errors on oversized data URLs
+    }
+    document.title = `${storeSettings.storeName} | ${storeSettings.tagline}`;
+  }, [storeSettings]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sk_products', JSON.stringify(products));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [products]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sk_rail_items', JSON.stringify(railItems));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [railItems]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sk_offers', JSON.stringify(offers));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [offers]);
 
   useEffect(() => {
     localStorage.setItem('sk_cart', JSON.stringify(cart));
@@ -118,6 +189,117 @@ export function CartProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
+  // --- Admin CMS Actions ---
+  const updateStoreSettings = (patch) => {
+    setStoreSettings((prev) => ({ ...prev, ...patch }));
+  };
+
+  const addProduct = (product) => {
+    const newId = Date.now();
+    const entry = {
+      ...product,
+      id: newId,
+      price: Number(product.price) || 999,
+      originalPrice: product.originalPrice ? Number(product.originalPrice) : undefined,
+      rating: Number(product.rating) || 4.8,
+      reviews: Number(product.reviews) || 24,
+      sizes:
+        Array.isArray(product.sizes) && product.sizes.length > 0
+          ? product.sizes
+          : product.category === 'Shoes'
+            ? ['8', '9', '10', '11']
+            : ['S', 'M', 'L', 'XL'],
+    };
+    setProducts((prev) => [entry, ...prev]);
+    showToast(`Added "${entry.name}" to store catalog!`, 'success');
+    return entry;
+  };
+
+  const updateProduct = (id, patch) => {
+    setProducts((prev) =>
+      prev.map((p) =>
+        p.id === id
+          ? {
+              ...p,
+              ...patch,
+              price: patch.price !== undefined ? Number(patch.price) : p.price,
+              originalPrice:
+                patch.originalPrice !== undefined
+                  ? patch.originalPrice
+                    ? Number(patch.originalPrice)
+                    : undefined
+                  : p.originalPrice,
+            }
+          : p
+      )
+    );
+    showToast('Product updated!', 'success');
+  };
+
+  const deleteProduct = (id) => {
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+    showToast('Product removed from catalog', 'info');
+  };
+
+  const addRailItem = (item) => {
+    const entry = {
+      ...item,
+      id: `rail-${Date.now()}`,
+      details:
+        Array.isArray(item.details) && item.details.length > 0
+          ? item.details
+          : ['Premium Craft', '3D Showroom Piece'],
+    };
+    setRailItems((prev) => [entry, ...prev]);
+    showToast(`Added "${entry.name}" to 3D Rail!`, 'success');
+  };
+
+  const updateRailItem = (id, patch) => {
+    setRailItems((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+    showToast('3D Rail piece updated!', 'success');
+  };
+
+  const deleteRailItem = (id) => {
+    setRailItems((prev) => prev.filter((r) => r.id !== id));
+    showToast('Removed piece from 3D Rail', 'info');
+  };
+
+  const updateOffer = (id, patch) => {
+    setOffers((prev) =>
+      prev.map((o) =>
+        o.id === id
+          ? {
+              ...o,
+              ...patch,
+              price: patch.price !== undefined ? Number(patch.price) : o.price,
+              originalPrice:
+                patch.originalPrice !== undefined ? Number(patch.originalPrice) : o.originalPrice,
+              progress: patch.progress !== undefined ? Number(patch.progress) : o.progress,
+            }
+          : o
+      )
+    );
+    showToast('Offer deal updated!', 'success');
+  };
+
+  const updateOrderStatus = (orderId, status) => {
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+    showToast(`Order ${orderId} marked as ${status}`, 'success');
+  };
+
+  const resetStoreDefaults = () => {
+    setStoreSettings(DEFAULT_STORE_SETTINGS);
+    setProducts(defaultProducts);
+    setRailItems(defaultRailItems);
+    setOffers(defaultOffers);
+    localStorage.removeItem('sk_store_settings');
+    localStorage.removeItem('sk_products');
+    localStorage.removeItem('sk_rail_items');
+    localStorage.removeItem('sk_offers');
+    showToast('Store branding, catalog & rail restored to defaults!', 'info');
+  };
+
+  // --- Cart / Wishlist / Auth Actions ---
   const addToCart = (product, size = 'M') => {
     setCart((prev) => {
       const existingIndex = prev.findIndex(
@@ -179,17 +361,37 @@ export function CartProvider({ children }) {
     }
   };
 
-  const login = (email) => {
-    const name = email.split('@')[0].toUpperCase();
-    const newUser = { email, name };
+  const login = (email, customName) => {
+    const name = (customName && customName.trim()) || email.split('@')[0].toUpperCase();
+    const newUser = { email, name, role: 'member' };
     setUser(newUser);
     showToast(`Welcome back, ${name}!`, 'success');
   };
 
+  const loginAdmin = (email, password) => {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (cleanEmail !== ADMIN_CREDENTIALS.email || password !== ADMIN_CREDENTIALS.password) {
+      return { ok: false, error: 'Invalid admin email or password.' };
+    }
+    const adminUser = {
+      email: ADMIN_CREDENTIALS.email,
+      name: 'ADMIN',
+      role: 'admin',
+    };
+    setUser(adminUser);
+    showToast(`Welcome to ${storeSettings.storeName} Admin Studio!`, 'success');
+    return { ok: true };
+  };
+
   const logout = () => {
     setUser(null);
+    if (activeTab === 'admin') {
+      setActiveTab('home');
+    }
     showToast('Logged out successfully', 'info');
   };
+
+  const isAdmin = user?.role === 'admin';
 
   const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.qty * item.price, 0);
@@ -202,8 +404,9 @@ export function CartProvider({ children }) {
       : 0;
 
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
-  const shipping =
-    subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : STANDARD_SHIPPING_FEE;
+  const freeThreshold = Number(storeSettings.freeShippingThreshold) || FREE_SHIPPING_THRESHOLD;
+  const feeAmount = Number(storeSettings.shippingFee) || STANDARD_SHIPPING_FEE;
+  const shipping = subtotal >= freeThreshold || subtotal === 0 ? 0 : feeAmount;
   const grandTotal = discountedSubtotal + shipping;
 
   const applyPromoCode = (rawCode) => {
@@ -235,12 +438,25 @@ export function CartProvider({ children }) {
   };
 
   const addOrder = (order) => {
-    setOrders((prev) => [order, ...prev].slice(0, 15));
+    setOrders((prev) => [{ status: 'Processing', ...order }, ...prev].slice(0, 25));
   };
 
   return (
     <CartContext.Provider
       value={{
+        storeSettings,
+        updateStoreSettings,
+        products,
+        addProduct,
+        updateProduct,
+        deleteProduct,
+        railItems,
+        addRailItem,
+        updateRailItem,
+        deleteRailItem,
+        offers,
+        updateOffer,
+        resetStoreDefaults,
         cart,
         addToCart,
         updateQty,
@@ -249,10 +465,13 @@ export function CartProvider({ children }) {
         wishlist,
         toggleWishlist,
         user,
+        isAdmin,
         login,
+        loginAdmin,
         logout,
         orders,
         addOrder,
+        updateOrderStatus,
         appliedPromo,
         promoRule,
         discountAmount,

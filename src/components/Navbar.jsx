@@ -12,11 +12,14 @@ import {
   Info, 
   Tag, 
   LogOut,
-  Sparkles
+  Sparkles,
+  Mail,
+  SlidersHorizontal
 } from 'lucide-react';
 
 export default function Navbar() {
   const { 
+    storeSettings,
     activeTab, 
     setActiveTab, 
     searchQuery, 
@@ -26,6 +29,7 @@ export default function Navbar() {
     setIsCartOpen,
     setIsWishlistOpen,
     user,
+    isAdmin,
     logout
   } = useCart();
 
@@ -44,6 +48,7 @@ export default function Navbar() {
       { id: 'about', icon: <Info />, label: 'About Us' },
       { id: 'offers', icon: <Tag />, label: 'Offers' },
       { id: 'collections', icon: <Sparkles />, label: 'Collections' },
+      { id: 'contact', icon: <Mail />, label: 'Contact Us' },
     ],
     []
   );
@@ -57,12 +62,16 @@ export default function Navbar() {
         <div className="navbar-inner">
           {/* Brand Logo & Name */}
           <div className="brand-section" onClick={() => handleNavClick('home')}>
-            <img src="/sk style.png" alt="SK STYLES" className="brand-logo-img" />
+            <img
+              src={storeSettings.logo || '/sk style.png'}
+              alt={storeSettings.storeName}
+              className="brand-logo-img"
+            />
             <div className="brand-text-block">
               <span className="brand-name">
-                SK STYLES<span className="brand-dot">•</span>
+                {storeSettings.storeName}<span className="brand-dot">•</span>
               </span>
-              <span className="brand-tagline">Men's Apparel</span>
+              <span className="brand-tagline">{storeSettings.tagline}</span>
             </div>
           </div>
 
@@ -76,10 +85,10 @@ export default function Navbar() {
             }}
             showLabels
             aria-label="Main Navigation"
-            className="hidden min-[869px]:inline-flex h-12 rounded-full bg-white/[0.06] border border-white/10 text-slate-100 px-2 min-[1100px]:px-2.5 shrink-0"
-            iconContainerClassName="px-3 min-[1100px]:px-3.5 py-0 gap-2 text-slate-300 hover:text-white transition-colors"
+            className="hidden min-[869px]:inline-flex h-12 rounded-full bg-white/[0.06] border border-white/10 text-slate-100 px-1.5 min-[1200px]:px-2 shrink-0"
+            iconContainerClassName="px-2.5 min-[1200px]:px-3 py-0 gap-1.5 text-slate-300 hover:text-white transition-colors"
             iconClassName="w-4 h-4"
-            labelClassName="hidden min-[1100px]:inline text-[0.84rem] font-semibold tracking-tight"
+            labelClassName="hidden min-[1180px]:inline text-[0.8rem] font-semibold tracking-tight whitespace-nowrap"
             limelightClassName="bg-[#e63946] shadow-[0_36px_14px_rgba(230,57,70,0.65)] w-11 h-[4px]"
             beamClassName="from-[#e63946]/35 h-11 top-[4px]"
           />
@@ -142,6 +151,19 @@ export default function Navbar() {
                 <span className="action-count-pill cart-pill">{totalCount}</span>
               )}
             </button>
+
+            {/* Admin Panel Button (Visible only to signed-in Admin) */}
+            {isAdmin && (
+              <button
+                type="button"
+                className={`icon-action-btn ${activeTab === 'admin' ? '!bg-rose-600 !text-white !border-rose-500' : ''}`}
+                onClick={() => handleNavClick('admin')}
+                title="Admin Studio Panel"
+                aria-label="Open Admin Panel"
+              >
+                <SlidersHorizontal size={17} />
+              </button>
+            )}
 
             {/* User Chip */}
             {user ? (
@@ -238,11 +260,25 @@ export default function Navbar() {
                 <Sparkles size={18} /> Collections & Lookbook
               </button>
               <button 
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-left transition-colors ${activeTab === 'contact' ? 'bg-red-600 text-white' : 'text-slate-200 hover:bg-slate-800'}`}
+                onClick={() => handleNavClick('contact')}
+              >
+                <Mail size={18} /> Contact Us
+              </button>
+              <button 
                 className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-left transition-colors ${activeTab === 'login' ? 'bg-red-600 text-white' : 'text-slate-200 hover:bg-slate-800'}`}
                 onClick={() => handleNavClick('login')}
               >
                 <User size={18} /> {user ? `My Account (${user.name})` : 'Login / Register'}
               </button>
+              {isAdmin && (
+                <button 
+                  className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-left transition-colors ${activeTab === 'admin' ? 'bg-red-600 text-white' : 'text-slate-200 hover:bg-slate-800'}`}
+                  onClick={() => handleNavClick('admin')}
+                >
+                  <SlidersHorizontal size={18} /> Admin Studio Panel
+                </button>
+              )}
             </div>
           </div>
         )}
